@@ -32,6 +32,17 @@ public abstract class DataMapManager<K, V> {
     }
 
     /**
+     * Create a new data map manager with a specific map type.
+     *
+     * @param mapType The type of map to use.
+     */
+    @SneakyThrows
+    public DataMapManager(@NotNull Map<K, V> mapType) {
+        this();
+        this.dataMap = mapType;
+    }
+
+    /**
      * Add a key-value pair to the data map.
      *
      * @param key   Key of type

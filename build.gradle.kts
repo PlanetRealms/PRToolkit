@@ -29,7 +29,6 @@ dependencies {
     implementation("com.github.stefvanschie.inventoryframework:IF:0.11.1")
     implementation("com.jeff-media:MorePersistentDataTypes:2.4.0")
     implementation("com.jeff-media:custom-block-data:2.2.3")
-    implementation("com.github.unldenis.holoeasy:holoeasy-core:5.0.0-rc.1")
     compileOnly("de.tr7zw:item-nbt-api-plugin:2.15.1")
     compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit:2.12.3") {
         isTransitive = false
