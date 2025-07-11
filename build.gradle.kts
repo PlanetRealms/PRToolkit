@@ -2,7 +2,7 @@ plugins {
     `java-library`
     `maven-publish`
     id("io.freefair.lombok") version "8.14"
-    id("io.papermc.paperweight.userdev") version "1.7.3"
+    id("io.papermc.paperweight.userdev") version "2.0.0-beta.17"
     id("com.gradleup.shadow") version "9.0.0-rc1"
 }
 
@@ -23,7 +23,7 @@ java {
 }
 
 dependencies {
-    paperweight.paperDevBundle("1.21.3-R0.1-SNAPSHOT")
+    paperweight.paperDevBundle("1.21.4-R0.1-SNAPSHOT")
     implementation("org.jetbrains:annotations:26.0.2")
     implementation("dev.jorel:commandapi-bukkit-shade:10.1.1")
     implementation("com.github.stefvanschie.inventoryframework:IF:0.11.1")
