@@ -25,7 +25,7 @@ java {
 dependencies {
     paperweight.paperDevBundle("1.21.4-R0.1-SNAPSHOT")
     implementation("org.jetbrains:annotations:26.0.2")
-    implementation("dev.jorel:commandapi-bukkit-shade:10.1.1")
+    implementation("dev.jorel:commandapi-bukkit-shade-mojang-mapped:10.1.0")
     implementation("com.github.stefvanschie.inventoryframework:IF:0.11.1")
     implementation("com.jeff-media:MorePersistentDataTypes:2.4.0")
     implementation("com.jeff-media:custom-block-data:2.2.3")
