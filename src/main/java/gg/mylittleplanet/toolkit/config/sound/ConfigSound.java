@@ -3,7 +3,7 @@ package gg.mylittleplanet.toolkit.config.sound;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import org.bukkit.Location;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.HumanEntity;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
  */
 @SuppressWarnings("PatternValidation")
 public record ConfigSound(@NotNull String sound, float volume, float pitch) {
-    public void play(@NotNull Player player) {
+    public void play(@NotNull HumanEntity player) {
         if (volume <= 0) return;
         player.playSound(Sound.sound(
                 Key.key(sound),
@@ -24,7 +24,7 @@ public record ConfigSound(@NotNull String sound, float volume, float pitch) {
         ));
     }
 
-    public void play(@NotNull Player player, @NotNull Location loc) {
+    public void play(@NotNull HumanEntity player, @NotNull Location loc) {
         if (volume <= 0) return;
         player.playSound(Sound.sound(
                 Key.key(sound),
