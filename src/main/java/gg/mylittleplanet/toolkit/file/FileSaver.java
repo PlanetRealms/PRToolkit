@@ -71,7 +71,7 @@ public class FileSaver {
                                 Files.delete(p);
                             } catch (IOException e) {
                                 // Log the error but continue with other deletions
-                                MLPToolkit.instance.getLogger().log(Level.SEVERE, "Failed to delete backup file: " + p, e);
+                                MLPToolkit.INSTANCE.getLogger().log(Level.SEVERE, "Failed to delete backup file: " + p, e);
                             }
                         });
             }

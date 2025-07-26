@@ -90,7 +90,7 @@ public class ConfigHandler {
         }
     }
     
-    private static final Logger LOGGER = MLPToolkit.instance.getLogger();
+    private static final Logger LOGGER = MLPToolkit.INSTANCE.getLogger();
 
     /**
      * Save the config to apply changes.

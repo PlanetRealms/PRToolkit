@@ -11,13 +11,13 @@ import java.util.Objects;
 
 @Getter
 public final class MLPToolkit extends JavaPlugin {
-    public static MLPToolkit instance;
+    public static MLPToolkit INSTANCE;
     public static Economy economy;
     private final TaskScheduler taskScheduler = new TaskScheduler();
 
     @Override
     public void onLoad() {
-        instance = this;
+        INSTANCE = this;
         CommandAPI.onLoad(new CommandAPIBukkitConfig(this)
                 .shouldHookPaperReload(true)
         );

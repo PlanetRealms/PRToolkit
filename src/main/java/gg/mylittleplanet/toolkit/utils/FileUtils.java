@@ -28,7 +28,7 @@ public class FileUtils {
             try {
                 Files.copy(file.toPath(), backupFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
             } catch (IOException e) {
-                MLPToolkit.instance.getLogger().log(Level.SEVERE, "Failed to create backup file of " + file.getPath(), e);
+                MLPToolkit.INSTANCE.getLogger().log(Level.SEVERE, "Failed to create backup file of " + file.getPath(), e);
             }
         }
     }

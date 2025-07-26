@@ -31,7 +31,7 @@ public class CancelMoveItem {
     private static final Map<Predicate<ItemMeta>, Consumer<Event>> META_PREDICATES = new HashMap<>();
 
     static {
-        Bukkit.getPluginManager().registerEvents(new Listeners(), MLPToolkit.instance);
+        Bukkit.getPluginManager().registerEvents(new Listeners(), MLPToolkit.INSTANCE);
     }
 
     /**

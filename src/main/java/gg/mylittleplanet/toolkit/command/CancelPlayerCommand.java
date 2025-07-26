@@ -23,7 +23,7 @@ import java.util.function.Predicate;
 public class CancelPlayerCommand {
 
     static {
-        Bukkit.getPluginManager().registerEvents(new Listeners(), MLPToolkit.instance);
+        Bukkit.getPluginManager().registerEvents(new Listeners(), MLPToolkit.INSTANCE);
     }
 
     private static final Map<Predicate<Player>, @Nullable Component> COMMAND_PREDICATES = new HashMap<>();
