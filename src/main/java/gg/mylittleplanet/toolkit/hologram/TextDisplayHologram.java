@@ -8,7 +8,7 @@ import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
-import static gg.mylittleplanet.toolkit.MLPToolkit.instance;
+import static gg.mylittleplanet.toolkit.MLPToolkit.INSTANCE;
 
 public abstract class TextDisplayHologram implements Listener {
     protected final @NotNull TextDisplay display;
@@ -17,7 +17,7 @@ public abstract class TextDisplayHologram implements Listener {
         this.display = location.getWorld().spawn(location, TextDisplay.class);
         this.configureTextDisplay(this.display);
 
-        Bukkit.getPluginManager().registerEvents(this, instance);
+        Bukkit.getPluginManager().registerEvents(this, INSTANCE);
     }
 
     /**
@@ -39,10 +39,10 @@ public abstract class TextDisplayHologram implements Listener {
     }
 
     public void hide(@NotNull Player player) {
-        player.hideEntity(instance, this.display);
+        player.hideEntity(INSTANCE, this.display);
     }
 
     public void show(@NotNull Player player) {
-        player.showEntity(instance, this.display);
+        player.showEntity(INSTANCE, this.display);
     }
 }

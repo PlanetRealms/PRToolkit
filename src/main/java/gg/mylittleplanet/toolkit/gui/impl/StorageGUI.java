@@ -50,7 +50,7 @@ public abstract class StorageGUI implements Listener {
         this.scheduler = scheduler;
         this.inv = Bukkit.createInventory(holder, size, title);
         this.updateTaskCtx = this.runUpdateTask();
-        Bukkit.getPluginManager().registerEvents(this, MLPToolkit.instance);
+        Bukkit.getPluginManager().registerEvents(this, MLPToolkit.INSTANCE);
         ent.openInventory(inv);
     }
 

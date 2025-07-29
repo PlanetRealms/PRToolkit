@@ -24,6 +24,7 @@ java {
 
 dependencies {
     paperweight.paperDevBundle("1.21.4-R0.1-SNAPSHOT")
+    api("dev.morphia.morphia:morphia-core:2.5.0")
     implementation("org.jetbrains:annotations:26.0.2")
     implementation("dev.jorel:commandapi-bukkit-shade-mojang-mapped:10.1.0")
     implementation("com.github.stefvanschie.inventoryframework:IF:0.11.1")
@@ -61,6 +62,7 @@ tasks {
         relocate("dev.jorel.commandapi", "gg.mylittleplanet.commandapi")
         relocate("com.github.stefvanschie.inventoryframework", "gg.mylittleplanet.IF")
         relocate("com.jeff_media.customblockdata", "gg.mylittleplanet.customblockdata")
+        relocate("dev.morphia", "gg.mylittleplanet.morphia")
     }
 
     assemble {

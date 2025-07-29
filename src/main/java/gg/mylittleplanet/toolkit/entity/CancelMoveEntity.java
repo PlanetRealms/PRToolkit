@@ -22,7 +22,7 @@ import java.util.function.Predicate;
 public class CancelMoveEntity {
 
     static {
-        Bukkit.getPluginManager().registerEvents(new Listeners(), MLPToolkit.instance);
+        Bukkit.getPluginManager().registerEvents(new Listeners(), MLPToolkit.INSTANCE);
     }
 
     private static final Map<Predicate<Entity>, Boolean> ENTITY_PREDICATES = new HashMap<>();

@@ -169,7 +169,7 @@ public class ChatCallback<T> implements Listener {
     }
 
     static {
-        Bukkit.getServer().getPluginManager().registerEvents(new Listeners(), MLPToolkit.instance);
+        Bukkit.getServer().getPluginManager().registerEvents(new Listeners(), MLPToolkit.INSTANCE);
     }
 
     private static class Listeners implements Listener {

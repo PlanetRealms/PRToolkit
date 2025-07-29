@@ -9,7 +9,7 @@ import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.jetbrains.annotations.NotNull;
 
-import static gg.mylittleplanet.toolkit.MLPToolkit.instance;
+import static gg.mylittleplanet.toolkit.MLPToolkit.INSTANCE;
 
 public abstract class TextDisplayClickableHologram extends TextDisplayHologram {
     protected final @NotNull Interaction interaction;
@@ -40,13 +40,13 @@ public abstract class TextDisplayClickableHologram extends TextDisplayHologram {
     @Override
     public void hide(@NotNull Player player) {
         super.hide(player);
-        player.hideEntity(instance, this.interaction);
+        player.hideEntity(INSTANCE, this.interaction);
     }
 
     @Override
     public void show(@NotNull Player player) {
         super.show(player);
-        player.showEntity(instance, this.interaction);
+        player.showEntity(INSTANCE, this.interaction);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
