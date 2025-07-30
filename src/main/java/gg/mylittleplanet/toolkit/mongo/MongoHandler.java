@@ -52,7 +52,8 @@ public class MongoHandler {
             @NotNull String username,
             @NotNull String password,
             @NotNull String authDb,
-            @NotNull String databaseName
+            @NotNull String databaseName,
+            @NotNull CodecRegistry customCodecRegistry
     ) {
         ConnectionString connectionString;
         if (uri != null && !uri.isEmpty()) {
@@ -72,7 +73,7 @@ public class MongoHandler {
         final MongoClient mongoClient = MongoClients.create(MongoClientSettings.builder()
                 .applyConnectionString(connectionString)
                 .uuidRepresentation(UuidRepresentation.STANDARD)
-                .codecRegistry(MongoHandler.getCodecRegistry())
+                .codecRegistry(customCodecRegistry)
                 .build());
 
 //        // Create Morphia datastore without attempting to use a custom MapCodec
@@ -92,8 +93,6 @@ public class MongoHandler {
                 .storeNulls(true)
                 .build();
 
-        final Datastore datastore = Morphia.createDatastore(mongoClient, databaseName, mapperOptions);
-
-        return datastore;
+        return Morphia.createDatastore(mongoClient, databaseName, mapperOptions);
     }
 }
