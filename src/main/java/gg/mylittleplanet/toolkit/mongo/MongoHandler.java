@@ -1,6 +1,7 @@
 package gg.mylittleplanet.toolkit.mongo;
 
 import com.mongodb.ConnectionString;
+import com.mongodb.Function;
 import com.mongodb.MongoClientSettings;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
@@ -23,16 +24,25 @@ import org.jetbrains.annotations.Nullable;
 @UtilityClass
 public class MongoHandler {
 
-    public static @NotNull CodecRegistry getCodecRegistry() {
+    public static @NotNull CodecRegistry getCodecRegistry(
+            @Nullable Function<@NotNull CodecRegistry, @NotNull CodecRegistry> customRegistryFunction
+    ) {
         final CodecRegistry registry = CodecRegistries.fromProviders(
                 MongoClientSettings.getDefaultCodecRegistry()
         );
-        // custom codecs go here
-        final CodecRegistry customRegistry = CodecRegistries.fromCodecs(
+        // custom internal codecs
+        final CodecRegistry customInternalRegistry = CodecRegistries.fromCodecs(
                 new ItemStackCodec()
         );
 
-        // needs to be after customRegistry, otherwise it will try first the pojo codec instead of the custom one
+        final CodecRegistry customRegistryWithInternal = customRegistryFunction != null
+                ? CodecRegistries.fromRegistries(
+                customInternalRegistry,
+                customRegistryFunction.apply(registry)
+        )
+                : customInternalRegistry;
+
+        // needs to be after custom registries, otherwise it will try first the pojo codec instead of the custom one
         final CodecRegistry pojoCodecRegistry = CodecRegistries.fromProviders(
                 PojoCodecProvider.builder()
                         .automatic(true)
@@ -40,7 +50,7 @@ public class MongoHandler {
         );
 
         return CodecRegistries.fromRegistries(
-                customRegistry, registry, pojoCodecRegistry
+                customRegistryWithInternal, registry, pojoCodecRegistry
         );
     }
 
