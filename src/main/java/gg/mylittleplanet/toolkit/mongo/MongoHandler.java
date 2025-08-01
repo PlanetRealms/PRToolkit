@@ -13,6 +13,7 @@ import lombok.experimental.UtilityClass;
 import org.bson.UuidRepresentation;
 import org.bson.codecs.configuration.CodecRegistries;
 import org.bson.codecs.configuration.CodecRegistry;
+import org.bson.codecs.pojo.Conventions;
 import org.bson.codecs.pojo.PojoCodecProvider;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -45,6 +46,7 @@ public class MongoHandler {
         // needs to be after custom registries, otherwise it will try first the pojo codec instead of the custom one
         final CodecRegistry pojoCodecRegistry = CodecRegistries.fromProviders(
                 PojoCodecProvider.builder()
+                        .conventions(Conventions.DEFAULT_CONVENTIONS)
                         .automatic(true)
                         .build()
         );
