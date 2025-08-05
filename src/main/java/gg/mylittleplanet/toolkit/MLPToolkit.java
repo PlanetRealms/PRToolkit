@@ -4,15 +4,11 @@ import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import dev.jorel.commandapi.CommandAPI;
 import dev.jorel.commandapi.CommandAPIBukkitConfig;
 import lombok.Getter;
-import net.milkbowl.vault.economy.Economy;
 import org.bukkit.plugin.java.JavaPlugin;
-
-import java.util.Objects;
 
 @Getter
 public final class MLPToolkit extends JavaPlugin {
     public static MLPToolkit INSTANCE;
-    public static Economy economy;
     private final TaskScheduler taskScheduler = new TaskScheduler();
 
     @Override
@@ -25,10 +21,6 @@ public final class MLPToolkit extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        economy = Objects.requireNonNull(
-                this.getServer().getServicesManager().getRegistration(Economy.class),
-                "Economy service is not provided by any plugin"
-        ).getProvider();
         CommandAPI.onEnable();
     }
 

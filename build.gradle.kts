@@ -35,8 +35,6 @@ dependencies {
         isTransitive = false
     }
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.13")
-    // don't update cuz 1.7.2 imports spigot API as well
-    compileOnly("com.github.MilkBowl:VaultAPI:1.7.1")
     compileOnly("me.clip:placeholderapi:2.11.6")
 }
 
