@@ -54,14 +54,6 @@ public abstract class StorageGUI implements Listener {
         ent.openInventory(inv);
     }
 
-    public StorageGUI(@NotNull JavaPlugin plugin,
-                      @NotNull TaskScheduler scheduler,
-                      int size,
-                      @NotNull Component title,
-                      @NotNull HumanEntity ent) {
-        this(plugin, scheduler, null, size, title, ent);
-    }
-
     private TaskContext runUpdateTask() {
         return scheduler.schedule(Tasks.timer(plugin, 0L, 1L, ctx -> {
             if (this.getRealViewers().isEmpty()) {
