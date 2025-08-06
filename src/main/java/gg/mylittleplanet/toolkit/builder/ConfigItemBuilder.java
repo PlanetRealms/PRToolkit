@@ -19,10 +19,11 @@ import java.util.List;
 import java.util.Objects;
 
 @Getter
-@Setter
 @ToString
 public class ConfigItemBuilder implements Cloneable {
+    @Setter
     private @Nullable JsonObject object;
+    @Setter
     private @Nullable ConfigurationSection section;
     private @Nullable String material;
     private @Nullable String display;
@@ -102,6 +103,31 @@ public class ConfigItemBuilder implements Cloneable {
         List<TagResolver> list = new ArrayList<>(List.of(this.tagResolvers));
         list.addAll(List.of(tagResolvers));
         this.tagResolvers = list.toArray(TagResolver[]::new);
+        return this;
+    }
+
+    public @NotNull ConfigItemBuilder setMaterial(@NotNull String material) {
+        this.material = material;
+        return this;
+    }
+
+    public @NotNull ConfigItemBuilder setDisplay(@NotNull String display) {
+        this.display = display;
+        return this;
+    }
+
+    public @NotNull ConfigItemBuilder setLore(@NotNull List<String> lore) {
+        this.lore = new ArrayList<>(lore);
+        return this;
+    }
+
+    public @NotNull ConfigItemBuilder setCustomModel(int customModel) {
+        this.customModel = customModel;
+        return this;
+    }
+
+    public @NotNull ConfigItemBuilder setBase64(@Nullable String base64) {
+        this.base64 = base64;
         return this;
     }
 

@@ -21,6 +21,7 @@ import org.jetbrains.annotations.Unmodifiable;
 import java.nio.ByteBuffer;
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 
 import static gg.mylittleplanet.toolkit.MLPToolkit.INSTANCE;
@@ -339,6 +340,19 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
         }
 
         return key;
+    }
+
+    @Override
+    public @NotNull V getOrThrow(@NotNull K key) {
+        return this.getOrThrow(key, () -> new NoSuchElementException("No value found for key: " + key));
+    }
+
+    @Override
+    public <X extends Throwable> @NotNull V getOrThrow(@NotNull K key, @NotNull Supplier<@NotNull X> exception) throws X {
+        final V value = this.get(key);
+        if (value == null)
+            throw exception.get();
+        return value;
     }
 }
 
