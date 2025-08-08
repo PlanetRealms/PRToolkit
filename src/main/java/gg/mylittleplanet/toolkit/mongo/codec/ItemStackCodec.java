@@ -12,25 +12,13 @@ public class ItemStackCodec implements Codec<ItemStack> {
 
     @Override
     public void encode(BsonWriter writer, ItemStack value, EncoderContext encoderContext) {
-        writer.writeStartDocument();
-        writer.writeString("nbt", ItemStackUtils.toNBTString(value));
-        writer.writeEndDocument();
+        writer.writeString(ItemStackUtils.toNBTString(value));
     }
 
     @Override
     public ItemStack decode(BsonReader reader, DecoderContext decoderContext) {
-        reader.readStartDocument();
-        String nbt = null;
-        while (reader.readBsonType() != org.bson.BsonType.END_OF_DOCUMENT) {
-            String name = reader.readName();
-            if ("nbt".equals(name)) {
-                nbt = reader.readString();
-            } else {
-                reader.skipValue();
-            }
-        }
-        reader.readEndDocument();
-        return nbt != null ? ItemStackUtils.fromNBTString(nbt) : null;
+        String nbtString = reader.readString();
+        return ItemStackUtils.fromNBTString(nbtString);
     }
 
     @Override

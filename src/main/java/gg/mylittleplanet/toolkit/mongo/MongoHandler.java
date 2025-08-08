@@ -8,7 +8,6 @@ import com.mongodb.client.MongoClients;
 import dev.morphia.Datastore;
 import dev.morphia.Morphia;
 import dev.morphia.mapping.MapperOptions;
-import gg.mylittleplanet.toolkit.mongo.codec.ItemStackCodec;
 import lombok.experimental.UtilityClass;
 import org.bson.UuidRepresentation;
 import org.bson.codecs.configuration.CodecRegistries;
@@ -31,17 +30,6 @@ public class MongoHandler {
         final CodecRegistry registry = CodecRegistries.fromProviders(
                 MongoClientSettings.getDefaultCodecRegistry()
         );
-        // custom internal codecs
-        final CodecRegistry customInternalRegistry = CodecRegistries.fromCodecs(
-                new ItemStackCodec()
-        );
-
-        final CodecRegistry customRegistryWithInternal = customRegistryFunction != null
-                ? CodecRegistries.fromRegistries(
-                customInternalRegistry,
-                customRegistryFunction.apply(registry)
-        )
-                : customInternalRegistry;
 
         // needs to be after custom registries, otherwise it will try first the pojo codec instead of the custom one
         final CodecRegistry pojoCodecRegistry = CodecRegistries.fromProviders(
@@ -51,9 +39,18 @@ public class MongoHandler {
                         .build()
         );
 
-        return CodecRegistries.fromRegistries(
-                customRegistryWithInternal, registry, pojoCodecRegistry
+        final CodecRegistry finalRegistry = CodecRegistries.fromRegistries(
+                registry, pojoCodecRegistry
         );
+
+        if (customRegistryFunction != null) {
+            return CodecRegistries.fromRegistries(
+                    customRegistryFunction.apply(finalRegistry),
+                    finalRegistry
+            );
+        }
+
+        return finalRegistry;
     }
 
     @SuppressWarnings("removal")
