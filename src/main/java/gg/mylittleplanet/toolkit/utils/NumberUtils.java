@@ -105,8 +105,9 @@ public class NumberUtils {
      * Parse a formatted long (example: 5k) as a long.
      * @param value Formatted string
      * @return long value
+     * @throws IllegalArgumentException if the number is invalid
      */
-    public static long parseFormattedLong(@NotNull String value) {
+    public static long parseFormattedLong(@NotNull String value) throws IllegalArgumentException {
         // try parsing it as a long first
         long amount;
         try {

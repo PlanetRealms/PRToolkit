@@ -12,7 +12,7 @@ public class FormattedLongArgument extends CustomArgument<Long, String> {
         super(new StringArgument(nodeName), info -> {
             try {
                 return NumberUtils.parseFormattedLong(info.input());
-            } catch (Exception exception) {
+            } catch (IllegalArgumentException exception) {
                 throw CustomArgumentException.fromString("Invalid value! Please enter a valid number: " + info.input());
             }
         });
