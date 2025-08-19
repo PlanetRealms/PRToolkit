@@ -75,7 +75,8 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
 
     /**
      * Adds or updates an entry and marks it for saving.
-     * @param key The key being modified
+     *
+     * @param key   The key being modified
      * @param value The new value
      * @return true if the entry was added/changed, false otherwise
      */
@@ -88,6 +89,7 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
 
     /**
      * Removes an entry and marks it for deletion.
+     *
      * @param key The key being removed
      * @return true if removed, false otherwise
      */
@@ -124,12 +126,12 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
      * Retrieves an entity by its key, loading it from the database if not found in memory.
      * If the entity does not exist, a new instance is created using {@link #createNew(Object)}.
      *
-     * @param key The key to retrieve
+     * @param key   The key to retrieve
+     * @param cache Whether to cache the loaded entity in memory
      * @return The entity instance, either loaded or newly created
      * @see #createNew(Object)
      */
-    @Override
-    public @Nullable V get(@NotNull K key) {
+    public @Nullable V get(@NotNull K key, boolean cache) {
         // First check if this key has been deleted
         if (deletedKeys.contains(key)) return null;
 
@@ -145,14 +147,15 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
             if (value == null) {
                 value = this.createNew(key);
                 if (value != null) {
-                    this.add(key, value);
+                    if (cache)
+                        this.add(key, value);
 
                     final V finalValue = value;
                     INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx ->
                             this.saveValue(finalValue)
                     ));
                 }
-            } else {
+            } else if (cache) {
                 // Add to our in-memory map if loaded from database
                 // will be automatically saved to db in the next save cycle
                 this.add(key, value);
@@ -163,8 +166,22 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
     }
 
     /**
+     * Retrieves an entity by its key, loading it from the database if not found in memory.
+     * If the entity does not exist, a new instance is created using {@link #createNew(Object)}.
+     *
+     * @param key The key to retrieve
+     * @return The entity instance, either loaded or newly created
+     * @see #createNew(Object)
+     */
+    @Override
+    public @Nullable V get(@NotNull K key) {
+        return this.get(key, true);
+    }
+
+    /**
      * Schedules periodic saving of the map data.
      * Implementation should be provided by a concrete subclass.
+     *
      * @param saveAction The action to execute for saving
      */
     public abstract void scheduleSaving(final @NotNull Runnable saveAction);
@@ -188,6 +205,7 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
 
     /**
      * Performs an incremental save: persists new/modified entities and deletes removed entities.
+     *
      * @return true if operation was successful, false otherwise
      */
     public boolean saveAction() {
@@ -219,6 +237,7 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
 
     /**
      * Bulk persists all values in the map. Replaces current database state.
+     *
      * @return true if load was successful, false otherwise
      */
     public boolean loadAction() {
@@ -273,6 +292,7 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
      * <p>
      * Override this method or pass in a Function if your key extraction differs.
      * </p>
+     *
      * @param value The entity value
      * @return The map key
      */
