@@ -1,5 +1,6 @@
 package gg.mylittleplanet.toolkit.mongo.type;
 
+import dev.morphia.annotations.Entity;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.jetbrains.annotations.NotNull;
@@ -11,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
  * The normal {@link Location} object is not used because that requires World instance to be present at deserialization time,
  * while here we just have the world name as a string.
  */
+@Entity
 public record LocationData(@Nullable String worldName, float x, float y, float z, float yaw, float pitch) {
 
     public @NotNull Location toBukkitLocation() {
