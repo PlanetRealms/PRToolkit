@@ -1,0 +1,171 @@
+package gg.mylittleplanet.toolkit.data;
+
+import com.google.gson.Gson;
+import gg.mylittleplanet.toolkit.file.FileLoader;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
+
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.lang.reflect.Type;
+import java.util.Collection;
+import java.util.Map;
+import java.util.logging.Level;
+
+/**
+ * A data map manager with saving capabilities.
+ * This class provides methods to save and load a map to a file.
+ *
+ * @param <K> The key type of the map.
+ * @param <V> The value type of the map.
+ */
+@RequiredArgsConstructor
+@Getter
+public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, V> {
+    private final @NotNull JavaPlugin plugin;
+    private final @NotNull DataSavingManager dataSavingManager;
+    private final @NotNull Gson gson;
+    private final @NotNull File file;
+    private final @NotNull Type mapType;
+    private final @NotNull Collection<@NotNull String> defaultFiles;
+
+    {
+        this.scheduleSaving(this::queueSave);
+    }
+
+    public SavingDataFilesMapManager(@NotNull Map<K, V> mapType,
+                                     @NotNull JavaPlugin plugin,
+                                     @NotNull DataSavingManager dataSavingManager,
+                                     @NotNull Gson gson,
+                                     @NotNull File file,
+                                     @NotNull Type type,
+                                     @NotNull Collection<@NotNull String> defaultFiles) {
+        super(mapType);
+        this.plugin = plugin;
+        this.dataSavingManager = dataSavingManager;
+        this.gson = gson;
+        this.file = file;
+        this.mapType = type;
+        this.defaultFiles = defaultFiles;
+    }
+
+    public void queueSave() {
+        dataSavingManager.queueSave(file.getPath() + " save", this::saveAction);
+    }
+
+    /**
+     * Schedules the saving of the map.
+     * Can look something like this:
+     * <pre>{@code
+     *         taskScheduler.schedule(Tasks.timerAsync(MLPToolkit.INSTANCE, 20 * 300, 20 * 300, saveAction));
+     *         }</pre>
+     * <p>
+     * It's important that the tasks in scheduled using the plugin's task scheduler.
+     *
+     * @param saveAction The action to save the map.
+     */
+    public void scheduleSaving(final @NotNull Runnable saveAction) {
+
+    }
+
+    /**
+     * Saves the map to the appropriate files.
+     * Should return true if the save was successful.
+     *
+     * @return true if the save was successful.
+     * @implNote This method assumes that the value type can be serialized to JSON.
+     * Can be overridden to provide custom saving behavior.
+     */
+    public boolean saveAction() {
+        final File folder = this.getFile();
+        if (!folder.exists())
+            folder.mkdirs();
+
+        for (Map.Entry<K, V> entry : this.getMap().entrySet()) {
+            final K key = entry.getKey();
+            final V value = entry.getValue();
+            final File file = new File(folder, this.getKeyToFileName(key) + ".json");
+            try (FileWriter writer = new FileWriter(file)) {
+                this.getGson().toJson(this.getSaveObject(value), writer);
+            } catch (IOException e) {
+                this.getPlugin().getLogger().log(Level.SEVERE, "Failed to save " + file.getPath(), e);
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Loads multiple files from a directory into the map.
+     * Each file should be named as the key and contain the value in JSON format.
+     * If the directory does not exist, it should be created.
+     *
+     * @return true if the directory does not exist or the files were loaded successfully.
+     * @implNote This method assumes that the value type can be deserialized from JSON.
+     * Can be overridden to provide custom loading behavior.
+     */
+    public boolean loadFilesAction() {
+        final File folder = this.getFile();
+        if (!folder.exists()) {
+            folder.mkdirs();
+            defaultFiles.forEach(fileName ->
+                    FileLoader.loadSingleFile(this.getPlugin(), new File(folder, fileName))
+            );
+        }
+
+        // only json files
+        final File[] files = folder.listFiles((dir, name) -> name.endsWith(".json"));
+        if (files == null) return true;
+
+        for (File file : files) {
+            try {
+                final K name = this.getFileNameToKey(file.getName().replace(".json", ""));
+                try (FileReader reader = new FileReader(file)) {
+                    final V value = this.getGson().fromJson(reader, this.getMapType());
+                    if (value == null) continue;
+                    this.add(name, value);
+                }
+            } catch (Exception e) {
+                this.getPlugin().getLogger().log(Level.SEVERE, "Failed to load " + file.getPath(), e);
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * @return The object to save in {@link #saveAction()}.
+     * Should be the same as the map type provided in the constructor.
+     * @implNote By default, this method returns the map.
+     */
+    public @NotNull Object getSaveObject(V value) {
+        return value;
+    }
+
+    /**
+     * Converts a file name to a key.
+     * By default, this method assumes that the key is a string.
+     *
+     * @param fileName The file name to convert.
+     * @return The key corresponding to the file name.
+     */
+    public @NotNull K getFileNameToKey(@NotNull String fileName) {
+        return (K) fileName;
+    }
+
+    /**
+     * Converts a key to a file name.
+     * By default, this method assumes that the key is a string.
+     *
+     * @param key The key to convert.
+     * @return The file name corresponding to the key.
+     */
+    public @NotNull String getKeyToFileName(@NotNull K key) {
+        return (String) key;
+    }
+}
