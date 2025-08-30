@@ -1,7 +1,6 @@
 package gg.mylittleplanet.toolkit.item.behaviour.impl;
 
 import gg.mylittleplanet.toolkit.item.behaviour.CustomItemEventBehaviour;
-import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.jetbrains.annotations.NotNull;
 
