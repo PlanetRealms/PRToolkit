@@ -11,7 +11,7 @@ public class ItemInteractBehaviour extends CustomItemEventBehaviour<PlayerIntera
     private final Consumer<PlayerInteractEvent> eventConsumer;
 
     public ItemInteractBehaviour(@NotNull Consumer<PlayerInteractEvent> eventConsumer) {
-        super(BlockBreakEvent.class);
+        super(PlayerInteractEvent.class);
         this.eventConsumer = eventConsumer;
     }
 

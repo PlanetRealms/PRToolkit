@@ -7,9 +7,9 @@ import org.bukkit.event.EventPriority;
 import org.jetbrains.annotations.NotNull;
 
 public abstract class CustomItemEventBehaviour<T extends Event> extends ItemBehaviour {
-    private final Class<? extends Event> eventClass;
+    private final Class<T> eventClass;
 
-    protected CustomItemEventBehaviour(@NotNull Class<? extends Event> event) {
+    protected CustomItemEventBehaviour(@NotNull Class<T> event) {
         this.eventClass = event;
     }
 
