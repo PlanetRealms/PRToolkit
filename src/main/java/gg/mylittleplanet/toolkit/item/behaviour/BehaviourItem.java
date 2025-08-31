@@ -36,6 +36,12 @@ public class BehaviourItem {
         return itemStack.clone();
     }
 
+    public @NotNull ItemStack getItemStack(int amount) {
+        final ItemStack clone = itemStack.clone();
+        clone.setAmount(amount);
+        return clone;
+    }
+
     public void init() {
         if (this.initialized) return;
 

@@ -32,18 +32,32 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
     private final @NotNull File file;
     private final @NotNull Type mapType;
     private final @NotNull Collection<@NotNull String> defaultFiles;
+    private final boolean forceDefaults;
 
     {
         this.scheduleSaving(this::queueSave);
     }
 
+    /**
+     * Constructs a new SavingDataFilesMapManager.
+     *
+     * @param mapType           The type of the map to manage.
+     * @param plugin            The plugin instance.
+     * @param dataSavingManager The data saving manager to use for scheduling saves.
+     * @param gson              The Gson instance to use for serialization.
+     * @param file              The file or directory to save/load the map to/from.
+     * @param type              The type of the map for Gson serialization.
+     * @param defaultFiles      A collection of default file names to load if the directory does not exist.
+     * @param forceDefaults     Whether to create the defaults even though the directory exists and just the file is missing.
+     */
     public SavingDataFilesMapManager(@NotNull Map<K, V> mapType,
                                      @NotNull JavaPlugin plugin,
                                      @NotNull DataSavingManager dataSavingManager,
                                      @NotNull Gson gson,
                                      @NotNull File file,
                                      @NotNull Type type,
-                                     @NotNull Collection<@NotNull String> defaultFiles) {
+                                     @NotNull Collection<@NotNull String> defaultFiles,
+                                     boolean forceDefaults) {
         super(mapType);
         this.plugin = plugin;
         this.dataSavingManager = dataSavingManager;
@@ -51,6 +65,7 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
         this.file = file;
         this.mapType = type;
         this.defaultFiles = defaultFiles;
+        this.forceDefaults = forceDefaults;
     }
 
     public void queueSave() {
@@ -111,7 +126,7 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
      */
     public boolean loadFilesAction() {
         final File folder = this.getFile();
-        if (!folder.exists()) {
+        if (!folder.exists() || this.isForceDefaults()) {
             folder.mkdirs();
             defaultFiles.forEach(fileName ->
                     FileLoader.loadSingleFile(this.getPlugin(), new File(folder, fileName))
