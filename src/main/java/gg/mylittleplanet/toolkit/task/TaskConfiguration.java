@@ -13,7 +13,7 @@ import java.util.function.BooleanSupplier;
  * Uses the builder pattern for convenient creation.
  */
 @Value
-@Builder
+@Builder(toBuilder = true)
 public class TaskConfiguration {
     /**
      * Whether the task should run asynchronously.
