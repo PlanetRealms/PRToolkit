@@ -4,6 +4,8 @@ import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 /**
  * Utility class to handle time related operations
@@ -39,5 +41,14 @@ public class TimeUtils {
 
         final String finalFormattedTime = formattedTime.toString().trim();
         return finalFormattedTime.isEmpty() ? "0s" : finalFormattedTime;
+    }
+
+    public static long getNextDayStartTimestamp() {
+        return LocalDate.now()
+                .plusDays(1)
+                .atStartOfDay()
+                .atZone(ZoneId.systemDefault())
+                .toInstant()
+                .toEpochMilli();
     }
 }
