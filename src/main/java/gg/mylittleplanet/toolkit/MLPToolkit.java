@@ -1,9 +1,11 @@
 package gg.mylittleplanet.toolkit;
 
+import gg.mylittleplanet.toolkit.block.listener.BlockModifyListener;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import dev.jorel.commandapi.CommandAPI;
 import dev.jorel.commandapi.CommandAPIBukkitConfig;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
 @Getter
@@ -22,6 +24,7 @@ public final class MLPToolkit extends JavaPlugin {
     @Override
     public void onEnable() {
         CommandAPI.onEnable();
+        Bukkit.getPluginManager().registerEvents(new BlockModifyListener(), this);
     }
 
     @Override
