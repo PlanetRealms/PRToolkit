@@ -39,8 +39,8 @@ dependencies {
 }
 
 group = "gg.mylittleplanet"
-version = "0.4-SNAPSHOT"
-//version = "0.3-SNAPSHOT"
+//version = "0.4-SNAPSHOT"
+version = "0.3-SNAPSHOT"
 description = "toolkit"
 java.sourceCompatibility = JavaVersion.VERSION_21
 
