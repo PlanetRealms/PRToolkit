@@ -13,10 +13,8 @@ public class BehaviourItemRegistry {
     private final @NotNull Map<String, BehaviourItem> behaviourItemMap = new HashMap<>();
 
     public void registerItem(@NotNull BehaviourItem customItem) {
-        if (this.behaviourItemMap.containsKey(customItem.getId())) {
-            MLPToolkit.INSTANCE.getLogger().warning(customItem.getId() + " is already registered. Skipping.");
-            return;
-        }
+        if (this.behaviourItemMap.containsKey(customItem.getId()))
+            MLPToolkit.INSTANCE.getLogger().warning(customItem.getId() + " was already registered.");
 
         customItem.init();
         this.behaviourItemMap.put(customItem.getId(), customItem);
