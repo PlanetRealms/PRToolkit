@@ -1,12 +1,67 @@
 package gg.mylittleplanet.toolkit.config;
 
-import java.lang.annotation.*;
+import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
+import lombok.Getter;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.jetbrains.annotations.NotNull;
 
-/**
- * This annotation is used to mark a class as a holder of {@link ConfigProperty} fields.
- */
-@Inherited
-@Retention(RetentionPolicy.RUNTIME)
-@Target(ElementType.TYPE)
-public @interface ConfigPropertyClass {
+import java.io.File;
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
+
+@Getter
+public abstract class ConfigPropertyClass {
+    private @NotNull YamlConfiguration config;
+    private final File file;
+    private final @NotNull List<@NotNull Runnable> reloadCallbacks = new ArrayList<>();
+
+    public ConfigPropertyClass(@NotNull File file) {
+        this.file = file;
+        this.config = YamlConfiguration.loadConfiguration(file);
+        this.registerConfigProperties();
+    }
+
+    public void reload() {
+        config = YamlConfiguration.loadConfiguration(file);
+        reloadCallbacks.forEach(Runnable::run);
+    }
+
+    public void onReload(@NotNull Runnable callback) {
+        reloadCallbacks.add(callback);
+    }
+
+    public void removeReloadCallback(@NotNull Runnable callback) {
+        reloadCallbacks.remove(callback);
+    }
+
+    public void clearReloadCallbacks() {
+        reloadCallbacks.clear();
+    }
+
+    private void registerConfigProperties() {
+        // Process current class fields
+        this.processFieldsForClass(this.getClass(), this);
+
+        // Process nested classes
+        for (Class<?> nestedClass : this.getClass().getDeclaredClasses())
+            this.processFieldsForClass(nestedClass, this);
+    }
+
+    private void processFieldsForClass(Class<?> clazz, Object instance) {
+        for (Field field : clazz.getDeclaredFields()) {
+            if (ConfigProperty.class.isAssignableFrom(field.getType())) {
+                field.setAccessible(true);
+                try {
+                    final ConfigProperty<?> property = (ConfigProperty<?>) field.get(instance);
+                    if (property != null) {
+                        property.setPropertyClass(this);
+                        this.onReload(property::onReload);
+                    }
+                } catch (IllegalAccessException e) {
+                    throw new RuntimeException("Failed to access ConfigProperty field: " + field.getName(), e);
+                }
+            }
+        }
+    }
 }

@@ -88,6 +88,17 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
     }
 
     /**
+     * Reloads the map from the file.
+     * This method clears the map before loading it.
+     *
+     * @see #loadFilesAction()
+     */
+    public void reload() {
+        this.clear();
+        this.loadFilesAction();
+    }
+
+    /**
      * Saves the map to the appropriate files.
      * Should return true if the save was successful.
      *
