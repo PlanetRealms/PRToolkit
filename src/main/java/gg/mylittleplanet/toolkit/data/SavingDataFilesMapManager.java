@@ -30,7 +30,6 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
     private final @NotNull DataSavingManager dataSavingManager;
     private final @NotNull Gson gson;
     private final @NotNull File file;
-    private final @NotNull Type mapType;
     private final @NotNull Collection<@NotNull String> defaultFiles;
     private final boolean forceDefaults;
 
@@ -46,7 +45,6 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
      * @param dataSavingManager The data saving manager to use for scheduling saves.
      * @param gson              The Gson instance to use for serialization.
      * @param file              The file or directory to save/load the map to/from.
-     * @param type              The type of the map for Gson serialization.
      * @param defaultFiles      A collection of default file names to load if the directory does not exist.
      * @param forceDefaults     Whether to create the defaults even though the directory exists and just the file is missing.
      */
@@ -55,7 +53,6 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
                                      @NotNull DataSavingManager dataSavingManager,
                                      @NotNull Gson gson,
                                      @NotNull File file,
-                                     @NotNull Type type,
                                      @NotNull Collection<@NotNull String> defaultFiles,
                                      boolean forceDefaults) {
         super(mapType);
@@ -63,7 +60,6 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
         this.dataSavingManager = dataSavingManager;
         this.gson = gson;
         this.file = file;
-        this.mapType = type;
         this.defaultFiles = defaultFiles;
         this.forceDefaults = forceDefaults;
     }
@@ -152,7 +148,9 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
             try {
                 final K name = this.getFileNameToKey(file.getName().replace(".json", ""));
                 try (FileReader reader = new FileReader(file)) {
-                    final V value = this.getGson().fromJson(reader, this.getMapType());
+                    final Type type = this.getTypeFromFileName(file.getName());
+                    final V value = this.getGson().fromJson(reader, type);
+
                     if (value == null) continue;
                     this.add(name, value);
                 }
@@ -194,4 +192,11 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
     public @NotNull String getKeyToFileName(@NotNull K key) {
         return (String) key;
     }
+
+    /**
+     * Get the type of the file.
+     * @param key String key
+     * @return Type of the file
+     */
+    public abstract @NotNull Type getTypeFromFileName(@NotNull String key);
 }
