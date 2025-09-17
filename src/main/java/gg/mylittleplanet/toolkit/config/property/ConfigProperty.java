@@ -2,9 +2,11 @@ package gg.mylittleplanet.toolkit.config.property;
 
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import lombok.Setter;
+import lombok.SneakyThrows;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Function;
 
@@ -18,14 +20,16 @@ public class ConfigProperty<T> {
     @Setter
     private ConfigPropertyClass propertyClass;
     private final @NotNull Function<@NotNull YamlConfiguration, T> valueSupplier;
+    private final @NotNull String path;
     private T value;
 
     public ConfigProperty(@NotNull String path) {
-        this(config2 -> (T) config2.get(path));
+        this(path, config2 -> (T) config2.get(path));
     }
 
-    public ConfigProperty(@NotNull Function<@NotNull YamlConfiguration, T> valueSupplier) {
+    public ConfigProperty(@NotNull String path, @NotNull Function<@NotNull YamlConfiguration, T> valueSupplier) {
         this.valueSupplier = valueSupplier;
+        this.path = path;
     }
 
     public void onReload() {
@@ -49,5 +53,12 @@ public class ConfigProperty<T> {
         if (value == null)
          value = valueSupplier.apply(propertyClass.getConfig());
         return value;
+    }
+
+    @SneakyThrows
+    public void set(@Nullable Object value) {
+        propertyClass.getConfig().set(path, value);
+        propertyClass.getConfig().save(propertyClass.getFile());
+        this.value = null;
     }
 }
