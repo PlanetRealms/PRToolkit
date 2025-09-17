@@ -6,6 +6,6 @@ import org.jetbrains.annotations.NotNull;
 public class ConfigItemBuilderConfigProperty extends ConfigProperty<ConfigItemBuilder> {
 
     public ConfigItemBuilderConfigProperty(@NotNull String path) {
-        super(config2 -> new ConfigItemBuilder(config2.getConfigurationSection(path)));
+        super(path, config2 -> new ConfigItemBuilder(config2.getConfigurationSection(path)));
     }
 }
