@@ -2,15 +2,13 @@ package gg.mylittleplanet.toolkit.data;
 
 import com.google.gson.Gson;
 import gg.mylittleplanet.toolkit.file.FileLoader;
+import gg.mylittleplanet.toolkit.utils.JSONUtils;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.io.*;
 import java.lang.reflect.Type;
 import java.util.Map;
 import java.util.logging.Level;
@@ -30,6 +28,7 @@ public abstract class SavingDataMapManager<K, V> extends DataMapManager<K, V> {
     private final @NotNull Gson gson;
     private final @NotNull File file;
     private final @NotNull Type mapType;
+    private final boolean mergeDefaults;
 
     {
         this.scheduleSaving(this::queueSave);
@@ -40,13 +39,15 @@ public abstract class SavingDataMapManager<K, V> extends DataMapManager<K, V> {
                                 @NotNull DataSavingManager dataSavingManager,
                                 @NotNull Gson gson,
                                 @NotNull File file,
-                                @NotNull Type type) {
+                                @NotNull Type type,
+                                boolean mergeDefaults) {
         super(mapType);
         this.plugin = plugin;
         this.dataSavingManager = dataSavingManager;
         this.gson = gson;
         this.file = file;
         this.mapType = type;
+        this.mergeDefaults = mergeDefaults;
     }
 
     public void queueSave() {
@@ -113,6 +114,18 @@ public abstract class SavingDataMapManager<K, V> extends DataMapManager<K, V> {
             if (createDefault)
                 FileLoader.loadSingleFile(plugin, file);
             else return true;
+        }
+
+        // Optionally merge defaults
+        if (mergeDefaults) {
+            final String resourcePath = plugin.getDataFolder().toPath().relativize(file.toPath()).toString().replace("\\", "/");
+            try (InputStream defaultStream = plugin.getResource(resourcePath)) {
+                if (defaultStream != null)
+                    JSONUtils.mergeDefaultsFromResource(gson, file, defaultStream)
+                            .forEach(added -> plugin.getLogger().warning("Added default config key: " + added + " in " + file.getPath()));
+            } catch (IOException e) {
+                plugin.getLogger().log(Level.WARNING, "Failed to merge defaults for " + file.getPath(), e);
+            }
         }
 
         try (final FileReader reader = new FileReader(file)) {
