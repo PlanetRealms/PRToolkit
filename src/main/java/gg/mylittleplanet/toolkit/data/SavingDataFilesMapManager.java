@@ -101,6 +101,7 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
      * @return true if the save was successful.
      * @implNote This method assumes that the value type can be serialized to JSON.
      * Can be overridden to provide custom saving behavior.
+     * @see #saveAction(K)
      */
     public boolean saveAction() {
         final File folder = this.getFile();
@@ -109,6 +110,34 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
 
         for (Map.Entry<K, V> entry : this.getMap().entrySet()) {
             final K key = entry.getKey();
+            final V value = entry.getValue();
+            final File file = new File(folder, this.getKeyToFileName(key) + ".json");
+            try (FileWriter writer = new FileWriter(file)) {
+                this.getGson().toJson(this.getSaveObject(value), writer);
+            } catch (IOException e) {
+                this.getPlugin().getLogger().log(Level.SEVERE, "Failed to save " + file.getPath(), e);
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Saves the map to the appropriate files.
+     * Should return true if the save was successful.
+     *
+     * @param key The key to save.
+     * @return true if the save was successful.
+     * @implNote This method assumes that the value type can be serialized to JSON.
+     * Can be overridden to provide custom saving behavior.
+     */
+    public boolean saveAction(@NotNull K key) {
+        final File folder = this.getFile();
+        if (!folder.exists())
+            folder.mkdirs();
+
+        for (Map.Entry<K, V> entry : this.getMap().entrySet()) {
             final V value = entry.getValue();
             final File file = new File(folder, this.getKeyToFileName(key) + ".json");
             try (FileWriter writer = new FileWriter(file)) {
