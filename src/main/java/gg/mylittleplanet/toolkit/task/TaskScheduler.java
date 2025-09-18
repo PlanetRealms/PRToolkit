@@ -38,6 +38,7 @@ public class TaskScheduler {
 
         final Runnable runnable = () -> {
             final TaskContext context = taskContext[0];
+            if (context == null) return; // Safety check
 
             // Check continuation condition
             if (config.getContinueCondition() != null && !config.getContinueCondition().getAsBoolean()) {
