@@ -8,6 +8,8 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.util.function.Function;
 
 /**
@@ -34,6 +36,7 @@ public class ConfigProperty<T> {
 
     public void onReload() {
         value = null;
+        this.setDefault();
         this.get();
     }
 
@@ -60,5 +63,24 @@ public class ConfigProperty<T> {
         propertyClass.getConfig().set(path, value);
         propertyClass.getConfig().save(propertyClass.getFile());
         this.value = null;
+    }
+
+    @SneakyThrows
+    public void setDefault() {
+        final YamlConfiguration config = propertyClass.getConfig();
+        if (!config.contains(path)) {
+            // Load default config from resources
+            final InputStream input = propertyClass.getPlugin().getResource(propertyClass.getFile().getName());
+            if (input == null) return;
+
+            final YamlConfiguration defaultConfig = YamlConfiguration.loadConfiguration(new InputStreamReader(input));
+            if (defaultConfig.contains(path)) {
+                Object defaultValue = defaultConfig.get(path);
+                config.set(path, defaultValue);
+                propertyClass.getPlugin().getLogger().warning("Auto-populated missing config value: " + path + " with default value: " + defaultValue);
+                config.save(propertyClass.getFile());
+            }
+            input.close();
+        }
     }
 }
