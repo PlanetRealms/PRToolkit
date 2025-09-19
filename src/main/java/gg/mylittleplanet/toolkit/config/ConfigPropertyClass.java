@@ -13,10 +13,10 @@ import java.util.List;
 
 @Getter
 public abstract class ConfigPropertyClass {
-    private final @NotNull JavaPlugin plugin;
-    private @NotNull YamlConfiguration config;
-    private final File file;
-    private final @NotNull List<@NotNull Runnable> reloadCallbacks = new ArrayList<>();
+    protected final @NotNull JavaPlugin plugin;
+    protected @NotNull YamlConfiguration config;
+    protected final File file;
+    protected final @NotNull List<@NotNull Runnable> reloadCallbacks = new ArrayList<>();
 
     public ConfigPropertyClass(@NotNull JavaPlugin plugin, @NotNull File file) {
         this.plugin = plugin;
