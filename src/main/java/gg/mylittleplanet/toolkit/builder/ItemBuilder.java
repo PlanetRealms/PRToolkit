@@ -1,7 +1,7 @@
 package gg.mylittleplanet.toolkit.builder;
 
+import gg.mylittleplanet.commons.utils.ComponentUtils;
 import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
-import gg.mylittleplanet.toolkit.utils.ComponentUtils;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;

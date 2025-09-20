@@ -25,6 +25,7 @@ java {
 dependencies {
     paperweight.paperDevBundle("1.21.4-R0.1-SNAPSHOT")
     api("dev.morphia.morphia:morphia-core:2.5.0")
+    implementation("gg.mylittleplanet:MLPCommons:0.1-SNAPSHOT:all")
     implementation("org.jetbrains:annotations:26.0.2")
     implementation("dev.jorel:commandapi-bukkit-shade-mojang-mapped:10.1.0")
     implementation("com.github.stefvanschie.inventoryframework:IF:0.11.1")
@@ -39,7 +40,6 @@ dependencies {
 }
 
 group = "gg.mylittleplanet"
-//version = "0.4-SNAPSHOT"
 version = "0.3-SNAPSHOT"
 description = "toolkit"
 java.sourceCompatibility = JavaVersion.VERSION_21

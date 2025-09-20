@@ -1,5 +1,6 @@
 package gg.mylittleplanet.toolkit.utils;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;

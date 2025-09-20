@@ -1,8 +1,8 @@
 package gg.mylittleplanet.toolkit.builder;
 
 import com.google.gson.JsonObject;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
-import gg.mylittleplanet.toolkit.utils.JSONUtils;
+import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.commons.utils.JSONUtils;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.SneakyThrows;

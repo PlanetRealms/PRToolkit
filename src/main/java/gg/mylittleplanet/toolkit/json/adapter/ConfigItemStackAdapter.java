@@ -1,7 +1,7 @@
 package gg.mylittleplanet.toolkit.json.adapter;
 
-import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import com.google.gson.*;
+import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.inventory.ItemStack;

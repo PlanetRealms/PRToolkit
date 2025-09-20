@@ -1,9 +1,9 @@
 package gg.mylittleplanet.toolkit.command.arg;
 
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import dev.jorel.commandapi.arguments.ArgumentSuggestions;
 import dev.jorel.commandapi.arguments.CustomArgument;
 import dev.jorel.commandapi.arguments.TextArgument;
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;

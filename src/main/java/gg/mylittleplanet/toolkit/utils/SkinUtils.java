@@ -2,7 +2,7 @@ package gg.mylittleplanet.toolkit.utils;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
-import gg.mylittleplanet.toolkit.skin.Skin;
+import gg.mylittleplanet.commons.skin.Skin;
 import lombok.experimental.UtilityClass;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;

@@ -1,10 +1,10 @@
 package gg.mylittleplanet.toolkit.command.arg;
 
-import gg.mylittleplanet.toolkit.utils.WGUtils;
 import com.sk89q.worldguard.protection.regions.ProtectedRegion;
 import dev.jorel.commandapi.arguments.ArgumentSuggestions;
 import dev.jorel.commandapi.arguments.CustomArgument;
 import dev.jorel.commandapi.arguments.StringArgument;
+import gg.mylittleplanet.toolkit.utils.WGUtils;
 import lombok.Getter;
 
 import java.util.Optional;

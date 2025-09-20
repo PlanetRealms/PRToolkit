@@ -1,6 +1,6 @@
 package gg.mylittleplanet.toolkit.pdc.data;
 
-import gg.mylittleplanet.toolkit.utils.NumberUtils;
+import gg.mylittleplanet.commons.utils.NumberUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import org.bukkit.persistence.PersistentDataAdapterContext;

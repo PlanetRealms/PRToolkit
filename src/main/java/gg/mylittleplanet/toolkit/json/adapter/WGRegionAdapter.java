@@ -1,8 +1,8 @@
 package gg.mylittleplanet.toolkit.json.adapter;
 
 import com.google.gson.*;
-import gg.mylittleplanet.toolkit.utils.WGUtils;
 import com.sk89q.worldguard.protection.regions.ProtectedRegion;
+import gg.mylittleplanet.toolkit.utils.WGUtils;
 
 import java.lang.reflect.Type;
 
