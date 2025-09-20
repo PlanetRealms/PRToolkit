@@ -3,6 +3,10 @@ package gg.mylittleplanet.toolkit.utils;
 import lombok.SneakyThrows;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Utility class to initialize static fields of a class
@@ -15,14 +19,17 @@ public class InitializeStatic {
      *
      * @param clazz Class to initialize
      */
-    public static void initializeAll(@NotNull Class<?> clazz) {
-        initialize(clazz);
+    public static @NotNull Set<Object> initializeAll(@NotNull Class<?> clazz) {
+        final Set<Object> instances = new HashSet<>();
+        instances.add(initialize(clazz));
 
         // Initialize static subclasses
         Class<?>[] subclasses = clazz.getDeclaredClasses();
         for (Class<?> subclass : subclasses) {
-            initializeAll(subclass);
+            instances.addAll(initializeAll(subclass));
         }
+
+        return instances;
     }
 
     /**
@@ -32,15 +39,16 @@ public class InitializeStatic {
      * @see #initializeAll(Class)
      */
     @SneakyThrows
-    public static void initialize(@NotNull Class<?> clazz) {
+    public static <T> @Nullable T initialize(@NotNull Class<T> clazz) {
         // Load the class to initialize static fields
         Class.forName(clazz.getName());
 
         // Invoke the no-args constructor
         try {
-            clazz.getDeclaredConstructor().newInstance();
+            return clazz.getDeclaredConstructor().newInstance();
         } catch (NoSuchMethodException e) {
-            // Class doesn't have a no-args constructor, just continue
+            // If no no-args constructor, return null
+            return null;
         } catch (Exception e) {
             // Wrap other exceptions in runtime exception
             throw new RuntimeException("Failed to invoke no-args constructor for " + clazz.getName(), e);
