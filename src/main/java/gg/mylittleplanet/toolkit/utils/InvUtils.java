@@ -24,12 +24,12 @@ public class InvUtils {
     /**
      * Adds the items to the inventory on the first available slot (merging supported).
      *
-     * @param currCont the current inventory contents
+     * @param currCont  the current inventory contents
      * @param addStacks the items to add
-     * @implNote Inventory needs to be the size of any chest. PlayerInventory is not supported.
      * @return the new inventory contents
+     * @implNote Inventory needs to be the size of any chest. PlayerInventory is not supported.
      */
-    public static @Nullable ItemStack @NotNull[] merge(@Nullable ItemStack @NotNull[] currCont, @Nullable ItemStack @NotNull... addStacks) {
+    public static @Nullable ItemStack @NotNull [] merge(@Nullable ItemStack @NotNull [] currCont, @Nullable ItemStack @NotNull ... addStacks) {
         Inventory inventory = Bukkit.createInventory(null, currCont.length);
         inventory.setContents(currCont.clone());
         inventory.addItem(Arrays.stream(addStacks)
@@ -50,9 +50,11 @@ public class InvUtils {
      */
     // why is this not made by new inventory with same contents and addItem method and then check if the returned map is empty?
     // > because you cannot create an inventory the same size as PlayerInventory and this might even be faster
-    public static boolean canFit(@NotNull Inventory inv, @NotNull ItemStack... items) {
+    public static boolean canFit(@NotNull Inventory inv, @Nullable ItemStack @NotNull ... items) {
         final ItemStack[] contents = inv.getStorageContents().clone();
         for (ItemStack itemStack : items) {
+            if (itemStack == null || itemStack.isEmpty()) continue;
+
             boolean itemInserted = false;
 
             for (int i = 0; i < contents.length; i++) {
