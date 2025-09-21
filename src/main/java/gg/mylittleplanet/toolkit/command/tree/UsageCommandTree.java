@@ -22,6 +22,9 @@ import java.util.List;
  * Command tree that provides usage help and incorrect usage feedback.
  * Supports nested argument trees and dynamic usage string generation.
  */
+// FIXME needs proper javadocs
+// FIXME needs cleanup
+// FIXME when single tree is used, the optional arguments are not shown
 public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argument<?>, CommandSender> implements BukkitExecutable<UsageCommandTree> {
     /**
      * Message shown on incorrect usage.
@@ -36,6 +39,7 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
 
     /**
      * Creates a new UsageCommandTree for the given command name.
+     *
      * @param commandName the root command name
      */
     public UsageCommandTree(@NotNull String commandName) {
@@ -50,6 +54,7 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
 
     /**
      * Adds a nested argument tree with usage tracking.
+     *
      * @param trees argument trees to nest
      * @return this tree for chaining
      */
@@ -75,6 +80,7 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
 
     /**
      * Sets help executors for the given argument trees.
+     *
      * @param trees argument trees
      */
     @SafeVarargs
@@ -115,7 +121,7 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
                         AbstractArgumentTree<?, ?, ?> t = treeSet[i];
                         final String usedHelpString = this.getUsageString(usedArgs.get(i));
                         final String treeHelpString = this.getUsageString((AbstractArgument<?, ?, ?, ?>) t);
-                        if (!usedHelpString.equals(treeHelpString))  return false;
+                        if (!usedHelpString.equals(treeHelpString)) return false;
                     }
                     return true;
                 })
@@ -176,6 +182,7 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
 
     /**
      * Returns the usage string for the given argument.
+     *
      * @param arg argument
      * @return usage string
      */
