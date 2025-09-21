@@ -31,9 +31,8 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
             });
     }
 
-
     @SafeVarargs
-    public final UsageCommandTree thenNestedWithHelp(AbstractArgumentTree<?, Argument<?>, CommandSender>... trees) {
+    public final UsageCommandTree thenNestedWithUsage(AbstractArgumentTree<?, Argument<?>, CommandSender>... trees) {
         int length = trees.length;
         if (length == 0) {
             return this;
