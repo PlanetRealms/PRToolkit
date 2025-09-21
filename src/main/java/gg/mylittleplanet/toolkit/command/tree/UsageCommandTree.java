@@ -14,7 +14,9 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 // FIXME add javadocs and explanations
 public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argument<?>, CommandSender> implements BukkitExecutable<UsageCommandTree> {
@@ -71,48 +73,46 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
 
     private int sendHelpUsage(CommandSender sender, CommandArguments args, Argument<?> arg, AbstractArgument<?, ?, ?, ?>... cmdArgs) {
         System.out.println("CMD ARGS = " + Arrays.toString(cmdArgs));
+
+        final List<AbstractArgument<?, ?, ?, ?>> usedArgs = new ArrayList<>();
+        int lastUsedArgIndex = -1;
+
+        for (int i = 0; i < cmdArgs.length; i++) {
+            usedArgs.add(cmdArgs[i]);
+            lastUsedArgIndex = i;
+            if (cmdArgs[i].equals(arg))
+                break;
+        }
+
+        System.out.println("USED ARGS = " + usedArgs);
         System.out.println("ARG = " + arg);
 
-        for (AbstractArgumentTree<?, Argument<?>, CommandSender>[] treeSet : treeNodes) {
-            List<String> usageParts = new ArrayList<>();
-            boolean diverged = false;
-
-            for (int i = 0; i < treeSet.length; i++) {
-                if (diverged) break;
-
-                // Find all unique argument names at this position across all trees
-                Set<String> options = new LinkedHashSet<>();
-                for (AbstractArgumentTree<?, Argument<?>, CommandSender>[] otherTree : treeNodes) {
-                    if (otherTree.length > i) {
-                        AbstractArgumentTree<?, ?, ?> t = otherTree[i];
-                        if (!t.equals(arg)) {
-                            System.out.println("SKIPPING OPTION = " + t);
-                            continue; // Skip the argument that triggered this help message and any preceding arguments
-                        }
-
-                        if (t instanceof AbstractArgument<?, ?, ?, ?> argTree) {
-                            options.add(this.getUsageString(argTree));
-                            System.out.println("HELP STRING = " + argTree.getHelpString());
-                            System.out.println("ARG TREE = " + argTree);
-                            System.out.println("ADDED OPTION = " + this.getUsageString(argTree));
-                        }
+        // find all trees that match the used arguments
+        final List<AbstractArgumentTree<?, Argument<?>, CommandSender>[]> matchingTrees = treeNodes.stream()
+                .filter(treeSet -> {
+                    if (treeSet.length < usedArgs.size()) return false;
+                    for (int i = 0; i < usedArgs.size(); i++) {
+                        AbstractArgumentTree<?, ?, ?> t = treeSet[i];
+                        final String usedHelpString = this.getUsageString(usedArgs.get(i));
+                        final String treeHelpString = this.getUsageString((AbstractArgument<?, ?, ?, ?>) t);
+                        if (!usedHelpString.equals(treeHelpString))  return false;
                     }
-                }
+                    return true;
+                })
+                .toList();
 
-                if (options.size() > 1) {
-                    usageParts.add(String.join("|", options));
-                    diverged = true;
-                } else if (options.size() == 1) {
-                    usageParts.add(options.iterator().next());
-                }
-            }
+        System.out.println("MATCHING TREES = " + matchingTrees);
 
-            String usageString = this.getName() + (usageParts.isEmpty() ? "" : " " + String.join(" ", usageParts));
-            sender.sendMessage(ColorUtils.color(
-                    INCORRECT_USAGE_MSG,
-                    Placeholder.parsed("usage", usageString)
-            ));
-        }
+        // FIXME now that I have the used args and the matching trees, I need to build the usage strings
+        // FIXME if there is only one matching tree, I can just use that tree to build the usage string
+        // FIXME but if there are multiple one's then I should build the usage string and stop when it diverges and
+        // FIXME have it like <divergent1|divergent2|divergent3> for the divergent parts and not continue further
+
+        String usageString = this.getName(); // FIXME finish
+        sender.sendMessage(ColorUtils.color(
+                INCORRECT_USAGE_MSG,
+                Placeholder.parsed("usage", usageString)
+        ));
 
         if (sender instanceof Player player && INCORRECT_USAGE_SOUND != null)
             INCORRECT_USAGE_SOUND.play(player);
