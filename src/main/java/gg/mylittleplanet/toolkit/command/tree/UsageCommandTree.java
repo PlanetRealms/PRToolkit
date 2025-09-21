@@ -26,6 +26,7 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
 
         if (!this.getExecutor().hasAnyExecutors())
             this.executes((sender, args) -> {
+                // FIXME does not print anything in this scenario. It should print possible usages
                 return this.sendHelpUsage(sender, args, null);
             });
     }
