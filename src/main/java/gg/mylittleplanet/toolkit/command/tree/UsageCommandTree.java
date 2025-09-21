@@ -18,23 +18,41 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-// FIXME add javadocs and explanations
+/**
+ * Command tree that provides usage help and incorrect usage feedback.
+ * Supports nested argument trees and dynamic usage string generation.
+ */
 public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argument<?>, CommandSender> implements BukkitExecutable<UsageCommandTree> {
+    /**
+     * Message shown on incorrect usage.
+     */
     public static @NotNull String INCORRECT_USAGE_MSG = "<red>Incorrect command usage. Correct usage: <usage>";
+    /**
+     * Optional sound played on incorrect usage.
+     */
     public static @Nullable ConfigSound INCORRECT_USAGE_SOUND;
 
     private final List<AbstractArgumentTree<?, Argument<?>, CommandSender>[]> treeNodes = new ArrayList<>();
 
+    /**
+     * Creates a new UsageCommandTree for the given command name.
+     * @param commandName the root command name
+     */
     public UsageCommandTree(@NotNull String commandName) {
         super(commandName);
 
+        // If no executor is set, print possible usages on execution
         if (!this.getExecutor().hasAnyExecutors())
             this.executes((sender, args) -> {
-                // FIXME does not print anything in this scenario. It should print possible usages
                 return this.sendHelpUsage(sender, args, null);
             });
     }
 
+    /**
+     * Adds a nested argument tree with usage tracking.
+     * @param trees argument trees to nest
+     * @return this tree for chaining
+     */
     @SafeVarargs
     public final UsageCommandTree thenNestedWithUsage(AbstractArgumentTree<?, Argument<?>, CommandSender>... trees) {
         if (trees.length > 0) {
@@ -55,9 +73,12 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
         return super.then(tree);
     }
 
+    /**
+     * Sets help executors for the given argument trees.
+     * @param trees argument trees
+     */
     @SafeVarargs
     private void setHelpExecutor(AbstractArgumentTree<?, Argument<?>, CommandSender>... trees) {
-        System.out.println("TREES = " + Arrays.toString(trees));
         for (final AbstractArgumentTree<?, Argument<?>, CommandSender> tree : trees) {
             final AbstractArgument<?, ?, ?, ?>[] cmdArgs = Arrays.stream(trees)
                     .filter(t -> t instanceof AbstractArgument)
@@ -71,9 +92,11 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
         }
     }
 
+    /**
+     * Sends usage help to the sender, building the usage string from matching argument trees.
+     * Handles divergence in argument trees by showing options in &lt;option1|option2&gt; format.
+     */
     private int sendHelpUsage(CommandSender sender, CommandArguments args, Argument<?> arg, AbstractArgument<?, ?, ?, ?>... cmdArgs) {
-        System.out.println("CMD ARGS = " + Arrays.toString(cmdArgs));
-
         final List<AbstractArgument<?, ?, ?, ?>> usedArgs = new ArrayList<>();
         int lastUsedArgIndex = -1;
 
@@ -84,10 +107,7 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
                 break;
         }
 
-        System.out.println("USED ARGS = " + usedArgs);
-        System.out.println("ARG = " + arg);
-
-        // find all trees that match the used arguments
+        // Find all trees that match the used arguments
         final List<AbstractArgumentTree<?, Argument<?>, CommandSender>[]> matchingTrees = treeNodes.stream()
                 .filter(treeSet -> {
                     if (treeSet.length < usedArgs.size()) return false;
@@ -101,14 +121,43 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
                 })
                 .toList();
 
-        System.out.println("MATCHING TREES = " + matchingTrees);
+        // Build usage string
+        String usageString = this.getName();
+        if (!matchingTrees.isEmpty()) {
+            int minLength = matchingTrees.stream().mapToInt(arr -> arr.length).min().orElse(0);
+            int divergeIndex = usedArgs.size();
+            // Find divergence point
+            for (int i = usedArgs.size(); i < minLength; i++) {
+                String first = this.getUsageString((AbstractArgument<?, ?, ?, ?>) matchingTrees.get(0)[i]);
+                int finalI = i;
+                boolean allSame = matchingTrees.stream()
+                        .allMatch(arr -> this.getUsageString((AbstractArgument<?, ?, ?, ?>) arr[finalI]).equals(first));
+                if (!allSame) {
+                    divergeIndex = i;
+                    break;
+                }
+            }
+            // Build common part
+            for (int i = 0; i < divergeIndex; i++) {
+                usageString += " " + this.getUsageString((AbstractArgument<?, ?, ?, ?>) matchingTrees.get(0)[i]);
+            }
+            // Build divergent part using getUsageString for each option
+            if (divergeIndex < minLength) {
+                List<String> options = new ArrayList<>();
+                for (AbstractArgumentTree<?, Argument<?>, CommandSender>[] arr : matchingTrees) {
+                    if (arr.length > divergeIndex) {
+                        options.add(this.getUsageString((AbstractArgument<?, ?, ?, ?>) arr[divergeIndex]));
+                    }
+                }
+                List<String> distinctOptions = options.stream().distinct().toList();
+                if (distinctOptions.size() > 1) {
+                    usageString += " (" + String.join("|", distinctOptions) + ")";
+                } else if (distinctOptions.size() == 1) {
+                    usageString += " " + distinctOptions.get(0);
+                }
+            }
+        }
 
-        // FIXME now that I have the used args and the matching trees, I need to build the usage strings
-        // FIXME if there is only one matching tree, I can just use that tree to build the usage string
-        // FIXME but if there are multiple one's then I should build the usage string and stop when it diverges and
-        // FIXME have it like <divergent1|divergent2|divergent3> for the divergent parts and not continue further
-
-        String usageString = this.getName(); // FIXME finish
         sender.sendMessage(ColorUtils.color(
                 INCORRECT_USAGE_MSG,
                 Placeholder.parsed("usage", usageString)
@@ -119,11 +168,17 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
         return 1;
     }
 
+
     @Override
     public UsageCommandTree instance() {
         return this;
     }
 
+    /**
+     * Returns the usage string for the given argument.
+     * @param arg argument
+     * @return usage string
+     */
     private String getUsageString(AbstractArgument<?, ?, ?, ?> arg) {
         if (arg.isOptional())
             return "[" + arg.getNodeName() + "]";
