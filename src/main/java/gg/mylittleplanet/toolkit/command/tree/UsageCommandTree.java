@@ -14,12 +14,14 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Arrays;
+import java.util.*;
 
 // FIXME add javadocs and explanations
 public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argument<?>, CommandSender> implements BukkitExecutable<UsageCommandTree> {
     public static @NotNull String INCORRECT_USAGE_MSG = "<red>Incorrect command usage. Correct usage: <usage>";
     public static @Nullable ConfigSound INCORRECT_USAGE_SOUND;
+
+    private final List<AbstractArgumentTree<?, Argument<?>, CommandSender>[]> treeNodes = new ArrayList<>();
 
     public UsageCommandTree(@NotNull String commandName) {
         super(commandName);
@@ -33,19 +35,16 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
 
     @SafeVarargs
     public final UsageCommandTree thenNestedWithUsage(AbstractArgumentTree<?, Argument<?>, CommandSender>... trees) {
-        int length = trees.length;
-        if (length == 0) {
-            return this;
-        } else {
-            AbstractArgumentTree<?, Argument<?>, CommandSender> combined = trees[(length - 1)];
-
-            for (int i = length - 2; i >= 0; --i) {
+        if (trees.length > 0) {
+            treeNodes.add(trees);
+            AbstractArgumentTree<?, Argument<?>, CommandSender> combined = trees[trees.length - 1];
+            for (int i = trees.length - 2; i >= 0; --i) {
                 combined = trees[i].then(combined);
             }
-
             this.setHelpExecutor(trees);
             return this.then(combined);
         }
+        return this;
     }
 
     @Override
@@ -56,6 +55,7 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
 
     @SafeVarargs
     private void setHelpExecutor(AbstractArgumentTree<?, Argument<?>, CommandSender>... trees) {
+        System.out.println("TREES = " + Arrays.toString(trees));
         for (final AbstractArgumentTree<?, Argument<?>, CommandSender> tree : trees) {
             final AbstractArgument<?, ?, ?, ?>[] cmdArgs = Arrays.stream(trees)
                     .filter(t -> t instanceof AbstractArgument)
@@ -70,19 +70,52 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
     }
 
     private int sendHelpUsage(CommandSender sender, CommandArguments args, Argument<?> arg, AbstractArgument<?, ?, ?, ?>... cmdArgs) {
-        final String usageArgs = Arrays.stream(cmdArgs)
-                .map(this::getUsageString)
-                .reduce((a, b) -> a + " " + b)
-                .orElse(null);
-        if (usageArgs == null || usageArgs.isBlank()) return 0;
+        System.out.println("CMD ARGS = " + Arrays.toString(cmdArgs));
+        System.out.println("ARG = " + arg);
 
-        sender.sendMessage(ColorUtils.color(
-                INCORRECT_USAGE_MSG,
-                Placeholder.parsed("usage", this.getName() + " " + usageArgs)
-        ));
+        for (AbstractArgumentTree<?, Argument<?>, CommandSender>[] treeSet : treeNodes) {
+            List<String> usageParts = new ArrayList<>();
+            boolean diverged = false;
+
+            for (int i = 0; i < treeSet.length; i++) {
+                if (diverged) break;
+
+                // Find all unique argument names at this position across all trees
+                Set<String> options = new LinkedHashSet<>();
+                for (AbstractArgumentTree<?, Argument<?>, CommandSender>[] otherTree : treeNodes) {
+                    if (otherTree.length > i) {
+                        AbstractArgumentTree<?, ?, ?> t = otherTree[i];
+                        if (!t.equals(arg)) {
+                            System.out.println("SKIPPING OPTION = " + t);
+                            continue; // Skip the argument that triggered this help message and any preceding arguments
+                        }
+
+                        if (t instanceof AbstractArgument<?, ?, ?, ?> argTree) {
+                            options.add(this.getUsageString(argTree));
+                            System.out.println("HELP STRING = " + argTree.getHelpString());
+                            System.out.println("ARG TREE = " + argTree);
+                            System.out.println("ADDED OPTION = " + this.getUsageString(argTree));
+                        }
+                    }
+                }
+
+                if (options.size() > 1) {
+                    usageParts.add(String.join("|", options));
+                    diverged = true;
+                } else if (options.size() == 1) {
+                    usageParts.add(options.iterator().next());
+                }
+            }
+
+            String usageString = this.getName() + (usageParts.isEmpty() ? "" : " " + String.join(" ", usageParts));
+            sender.sendMessage(ColorUtils.color(
+                    INCORRECT_USAGE_MSG,
+                    Placeholder.parsed("usage", usageString)
+            ));
+        }
+
         if (sender instanceof Player player && INCORRECT_USAGE_SOUND != null)
             INCORRECT_USAGE_SOUND.play(player);
-
         return 1;
     }
 
