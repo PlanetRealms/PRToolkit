@@ -22,8 +22,6 @@ import java.util.List;
  * Command tree that provides usage help and incorrect usage feedback.
  * Supports nested argument trees and dynamic usage string generation.
  */
-// FIXME needs proper javadocs
-// FIXME needs cleanup
 // FIXME when single tree is used, the optional arguments are not shown
 public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argument<?>, CommandSender> implements BukkitExecutable<UsageCommandTree> {
     /**
@@ -63,9 +61,9 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
         if (trees.length > 0) {
             treeNodes.add(trees);
             AbstractArgumentTree<?, Argument<?>, CommandSender> combined = trees[trees.length - 1];
-            for (int i = trees.length - 2; i >= 0; --i) {
+            for (int i = trees.length - 2; i >= 0; --i)
                 combined = trees[i].then(combined);
-            }
+
             this.setHelpExecutor(trees);
             return this.then(combined);
         }
@@ -100,16 +98,14 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
 
     /**
      * Sends usage help to the sender, building the usage string from matching argument trees.
-     * Handles divergence in argument trees by showing options in &lt;option1|option2&gt; format.
+     * Handles divergence in argument trees by showing options in (option1|option2) format.
      */
     private int sendHelpUsage(CommandSender sender, CommandArguments args, Argument<?> arg, AbstractArgument<?, ?, ?, ?>... cmdArgs) {
         final List<AbstractArgument<?, ?, ?, ?>> usedArgs = new ArrayList<>();
-        int lastUsedArgIndex = -1;
 
-        for (int i = 0; i < cmdArgs.length; i++) {
-            usedArgs.add(cmdArgs[i]);
-            lastUsedArgIndex = i;
-            if (cmdArgs[i].equals(arg))
+        for (AbstractArgument<?, ?, ?, ?> cmdArg : cmdArgs) {
+            usedArgs.add(cmdArg);
+            if (cmdArg.equals(arg))
                 break;
         }
 
@@ -118,7 +114,7 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
                 .filter(treeSet -> {
                     if (treeSet.length < usedArgs.size()) return false;
                     for (int i = 0; i < usedArgs.size(); i++) {
-                        AbstractArgumentTree<?, ?, ?> t = treeSet[i];
+                        final AbstractArgumentTree<?, ?, ?> t = treeSet[i];
                         final String usedHelpString = this.getUsageString(usedArgs.get(i));
                         final String treeHelpString = this.getUsageString((AbstractArgument<?, ?, ?, ?>) t);
                         if (!usedHelpString.equals(treeHelpString)) return false;
@@ -128,45 +124,45 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
                 .toList();
 
         // Build usage string
-        String usageString = this.getName();
+        final StringBuilder usageString = new StringBuilder(this.getName());
         if (!matchingTrees.isEmpty()) {
-            int minLength = matchingTrees.stream().mapToInt(arr -> arr.length).min().orElse(0);
+            final int minLength = matchingTrees.stream().mapToInt(arr -> arr.length).min().orElse(0);
             int divergeIndex = usedArgs.size();
             // Find divergence point
             for (int i = usedArgs.size(); i < minLength; i++) {
-                String first = this.getUsageString((AbstractArgument<?, ?, ?, ?>) matchingTrees.get(0)[i]);
-                int finalI = i;
-                boolean allSame = matchingTrees.stream()
-                        .allMatch(arr -> this.getUsageString((AbstractArgument<?, ?, ?, ?>) arr[finalI]).equals(first));
+                final String first = this.getUsageString((AbstractArgument<?, ?, ?, ?>) matchingTrees.getFirst()[i]);
+                final int finalI = i;
+                final boolean allSame = matchingTrees.stream()
+                        .allMatch(arr ->
+                                this.getUsageString((AbstractArgument<?, ?, ?, ?>) arr[finalI]).equals(first)
+                        );
                 if (!allSame) {
                     divergeIndex = i;
                     break;
                 }
             }
             // Build common part
-            for (int i = 0; i < divergeIndex; i++) {
-                usageString += " " + this.getUsageString((AbstractArgument<?, ?, ?, ?>) matchingTrees.get(0)[i]);
-            }
+            for (int i = 0; i < divergeIndex; i++)
+                usageString.append(" ").append(this.getUsageString((AbstractArgument<?, ?, ?, ?>) matchingTrees.getFirst()[i]));
+
             // Build divergent part using getUsageString for each option
             if (divergeIndex < minLength) {
-                List<String> options = new ArrayList<>();
+                final List<String> options = new ArrayList<>();
                 for (AbstractArgumentTree<?, Argument<?>, CommandSender>[] arr : matchingTrees) {
-                    if (arr.length > divergeIndex) {
+                    if (arr.length > divergeIndex)
                         options.add(this.getUsageString((AbstractArgument<?, ?, ?, ?>) arr[divergeIndex]));
-                    }
                 }
-                List<String> distinctOptions = options.stream().distinct().toList();
-                if (distinctOptions.size() > 1) {
-                    usageString += " (" + String.join("|", distinctOptions) + ")";
-                } else if (distinctOptions.size() == 1) {
-                    usageString += " " + distinctOptions.get(0);
-                }
+                final List<String> distinctOptions = options.stream().distinct().toList();
+                if (distinctOptions.size() > 1)
+                    usageString.append(" (").append(String.join("|", distinctOptions)).append(")");
+                else if (distinctOptions.size() == 1)
+                    usageString.append(" ").append(distinctOptions.getFirst());
             }
         }
 
         sender.sendMessage(ColorUtils.color(
                 INCORRECT_USAGE_MSG,
-                Placeholder.parsed("usage", usageString)
+                Placeholder.parsed("usage", usageString.toString())
         ));
 
         if (sender instanceof Player player && INCORRECT_USAGE_SOUND != null)
@@ -187,8 +183,8 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
      * @return usage string
      */
     private String getUsageString(AbstractArgument<?, ?, ?, ?> arg) {
-        if (arg.isOptional())
-            return "[" + arg.getNodeName() + "]";
-        else return arg.getHelpString();
+        return arg.isOptional()
+                ? "[" + arg.getNodeName() + "]"
+                : arg.getHelpString();
     }
 }
