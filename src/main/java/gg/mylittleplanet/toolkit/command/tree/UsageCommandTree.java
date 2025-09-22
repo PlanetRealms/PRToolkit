@@ -41,7 +41,9 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
      */
     public UsageCommandTree(@NotNull String commandName) {
         super(commandName);
+    }
 
+    public void load() {
         // If no executor is set, print possible usages on execution
         if (!this.getExecutor().hasAnyExecutors())
             this.executes((sender, args) -> {
@@ -71,6 +73,7 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
 
     @Override
     public UsageCommandTree then(AbstractArgumentTree<?, Argument<?>, CommandSender> tree) {
+        treeNodes.add(new AbstractArgumentTree[]{tree});
         this.setHelpExecutor(tree);
         return super.then(tree);
     }
@@ -88,6 +91,11 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
                     .map(t -> (AbstractArgument<?, ?, ?, ?>) t)
                     .toArray(AbstractArgument<?, ?, ?, ?>[]::new);
             if (tree instanceof Argument<?> arg && !arg.getExecutor().hasAnyExecutors()) {
+
+                // FIXME the issue is that there might be a node which has an executor at the end and is a perfect match
+                //  but then there is one more node which extends it and should have no help executor on the one same arg (which already had executor previously with the same exact usage till now)
+                //  and should only have the help commands on the next args
+
                 arg.executes((sender, args) -> {
                     return this.sendHelpUsage(sender, args, arg, cmdArgs);
                 });
@@ -121,6 +129,20 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
                     return true;
                 })
                 .toList();
+
+        System.out.println("TREE NODES: " + treeNodes.stream()
+                .map(arr -> Arrays.toString(Arrays.stream(arr)
+                        .map(t -> this.getUsageString((AbstractArgument<?, ?, ?, ?>) t))
+                        .toArray(String[]::new)))
+                .toList()
+        );
+        System.out.println("MATCHING TREES: " + matchingTrees.stream()
+                .map(arr -> Arrays.toString(Arrays.stream(arr)
+                        .map(t -> this.getUsageString((AbstractArgument<?, ?, ?, ?>) t))
+                        .toArray(String[]::new)))
+                .toList()
+        );
+
 
         // Build usage string
         final StringBuilder usageString = new StringBuilder(this.getName());
@@ -160,7 +182,7 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
                 }
                 final List<String> distinctOptions = options.stream().distinct().toList();
                 if (distinctOptions.size() > 1)
-                    usageString.append(" (").append(String.join("|", distinctOptions)).append(")");
+                    usageString.append(" (").append(String.join(")(", distinctOptions)).append(")");
                 else if (distinctOptions.size() == 1)
                     usageString.append(" ").append(distinctOptions.getFirst());
             }
