@@ -22,7 +22,6 @@ import java.util.List;
  * Command tree that provides usage help and incorrect usage feedback.
  * Supports nested argument trees and dynamic usage string generation.
  */
-// FIXME when single tree is used, the optional arguments are not shown
 public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argument<?>, CommandSender> implements BukkitExecutable<UsageCommandTree> {
     /**
      * Message shown on incorrect usage.
@@ -146,11 +145,18 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
                 usageString.append(" ").append(this.getUsageString((AbstractArgument<?, ?, ?, ?>) matchingTrees.getFirst()[i]));
 
             // Build divergent part using getUsageString for each option
-            if (divergeIndex < minLength) {
+            if (matchingTrees.size() == 1) {
+                // Only one tree, show full path
+                final AbstractArgumentTree<?, Argument<?>, CommandSender>[] arr = matchingTrees.getFirst();
+                for (int i = divergeIndex; i < arr.length; i++)
+                    usageString.append(" ").append(this.getUsageString((AbstractArgument<?, ?, ?, ?>) arr[i]));
+            } else if (divergeIndex < minLength) {
+                // Multiple trees, show only the next argument at divergence
                 final List<String> options = new ArrayList<>();
                 for (AbstractArgumentTree<?, Argument<?>, CommandSender>[] arr : matchingTrees) {
-                    if (arr.length > divergeIndex)
+                    if (arr.length > divergeIndex) {
                         options.add(this.getUsageString((AbstractArgument<?, ?, ?, ?>) arr[divergeIndex]));
+                    }
                 }
                 final List<String> distinctOptions = options.stream().distinct().toList();
                 if (distinctOptions.size() > 1)
