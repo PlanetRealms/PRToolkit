@@ -15,6 +15,7 @@ import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 
+import java.net.URL;
 import java.util.*;
 
 /**
@@ -486,6 +487,16 @@ public class ItemBuilder {
     public ItemStack buildToSkull(@NotNull String texture) {
         this.itemStack.setType(Material.PLAYER_HEAD);
         return SkullCreator.itemWithBase64(this.itemStack, texture);
+    }
+
+    /**
+     * Build the item to a skull with the given texture URL.
+     * @param textureUrl The texture URL of the skull
+     * @return The ItemStack
+     */
+    public ItemStack buildToSkull(@NotNull URL textureUrl) {
+        this.itemStack.setType(Material.PLAYER_HEAD);
+        return SkullCreator.itemWithUrl(this.itemStack, textureUrl.toString());
     }
 
     /**
