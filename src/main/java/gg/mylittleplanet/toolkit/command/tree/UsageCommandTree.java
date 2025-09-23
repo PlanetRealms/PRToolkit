@@ -16,6 +16,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -112,10 +113,6 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
                     if (treeNode.length > currentArgIndex) {
                         boolean pathMatches = true;
                         for (int i = 0; i <= currentArgIndex; i++) {
-                            if (i >= trees.length) {
-                                pathMatches = false;
-                                break;
-                            }
 
                             // Compare by usage string instead of reference equality
                             String currentUsage = this.getUsageString((AbstractArgument<?, ?, ?, ?>) trees[i]);
@@ -129,7 +126,7 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
 
 
                         // If path matches and this tree node has an executor at the current position
-                        if (pathMatches && currentArgIndex < treeNode.length) {
+                        if (pathMatches) {
                             if (treeNode[currentArgIndex] instanceof Argument<?> nodeArg && nodeArg.getExecutor().hasAnyExecutors()) {
                                  shouldSkipHelp = true;
                                 break;
@@ -193,7 +190,7 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
         if (!matchingTrees.isEmpty()) {
             // Find the longest tree that matches our used arguments
             final AbstractArgumentTree<?, Argument<?>, CommandSender>[] longestTree = matchingTrees.stream()
-                    .max((arr1, arr2) -> Integer.compare(arr1.length, arr2.length))
+                    .max(Comparator.comparingInt(arr -> arr.length))
                     .orElse(matchingTrees.getFirst());
 
             // If there are multiple trees, check for divergence
@@ -229,7 +226,7 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
                             .toList();
 
                     if (options.size() > 1) {
-                        usageString.append(" (").append(String.join("|", options)).append(")");
+                        usageString.append(" (").append(String.join(")(", options)).append(")");
                     } else if (!options.isEmpty()) {
                         // Only one option at divergence, continue with longest tree
                         for (int i = divergeIndex; i < longestTree.length; i++) {
@@ -240,8 +237,8 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
                 }
             } else {
                 // Single tree, show the full path
-                for (int i = 0; i < longestTree.length; i++) {
-                    usageString.append(" ").append(this.getUsageString((AbstractArgument<?, ?, ?, ?>) longestTree[i]));
+                for (AbstractArgumentTree<?, Argument<?>, CommandSender> argumentCommandSenderAbstractArgumentTree : longestTree) {
+                    usageString.append(" ").append(this.getUsageString((AbstractArgument<?, ?, ?, ?>) argumentCommandSenderAbstractArgumentTree));
                 }
             }
         }
