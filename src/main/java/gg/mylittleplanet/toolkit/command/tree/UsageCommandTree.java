@@ -101,25 +101,12 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
                     }
                 }
 
-                System.out.println("=== DEBUG setHelpExecutor ===");
-                System.out.println("Current arg: " + this.getUsageString((AbstractArgument<?, ?, ?, ?>) arg) + " at index " + currentArgIndex);
-                System.out.println("Current trees path: " + Arrays.stream(trees)
-                        .map(t -> this.getUsageString((AbstractArgument<?, ?, ?, ?>) t))
-                        .toList());
-
                 // Check if there's another tree node with an executor at the same logical position
                 boolean shouldSkipHelp = false;
 
                 for (AbstractArgumentTree<?, Argument<?>, CommandSender>[] treeNode : treeNodes) {
-                    System.out.println("Checking tree node: " + Arrays.stream(treeNode)
-                            .map(t -> this.getUsageString((AbstractArgument<?, ?, ?, ?>) t))
-                            .toList());
-
                     // Skip if this is the same tree node we're currently processing
-                    if (treeNode == trees) {
-                        System.out.println("Skipping same tree node");
-                        continue;
-                    }
+                    if (treeNode == trees) continue;
 
                     // Check if this tree node has the same path up to current argument
                     if (treeNode.length > currentArgIndex) {
@@ -140,21 +127,16 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
                             }
                         }
 
-                        System.out.println("Path matches up to index " + currentArgIndex + ": " + pathMatches);
 
                         // If path matches and this tree node has an executor at the current position
                         if (pathMatches && currentArgIndex < treeNode.length) {
                             if (treeNode[currentArgIndex] instanceof Argument<?> nodeArg && nodeArg.getExecutor().hasAnyExecutors()) {
-                                System.out.println("Found executor at same position in tree node - skipping help");
-                                shouldSkipHelp = true;
+                                 shouldSkipHelp = true;
                                 break;
                             }
                         }
                     }
                 }
-
-                System.out.println("Should skip help: " + shouldSkipHelp);
-                System.out.println("=== END DEBUG ===\n");
 
                 // Only set help executor if there's no executor at the same position in any matching tree
                 if (!shouldSkipHelp) {
@@ -193,61 +175,74 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
                 })
                 .toList();
 
-        System.out.println("TREE NODES: " + treeNodes.stream()
-                .map(arr -> Arrays.toString(Arrays.stream(arr)
-                        .map(t -> this.getUsageString((AbstractArgument<?, ?, ?, ?>) t))
-                        .toArray(String[]::new)))
-                .toList()
-        );
-        System.out.println("MATCHING TREES: " + matchingTrees.stream()
-                .map(arr -> Arrays.toString(Arrays.stream(arr)
-                        .map(t -> this.getUsageString((AbstractArgument<?, ?, ?, ?>) t))
-                        .toArray(String[]::new)))
-                .toList()
-        );
+//        System.out.println("TREE NODES: " + treeNodes.stream()
+//                .map(arr -> Arrays.toString(Arrays.stream(arr)
+//                        .map(t -> this.getUsageString((AbstractArgument<?, ?, ?, ?>) t))
+//                        .toArray(String[]::new)))
+//                .toList()
+//        );
+//        System.out.println("MATCHING TREES: " + matchingTrees.stream()
+//                .map(arr -> Arrays.toString(Arrays.stream(arr)
+//                        .map(t -> this.getUsageString((AbstractArgument<?, ?, ?, ?>) t))
+//                        .toArray(String[]::new)))
+//                .toList()
+//        );
 
-
-        // Build usage string
+        // Build usage string - prefer the longest matching tree for better help
         final StringBuilder usageString = new StringBuilder(this.getName());
         if (!matchingTrees.isEmpty()) {
-            final int minLength = matchingTrees.stream().mapToInt(arr -> arr.length).min().orElse(0);
-            int divergeIndex = usedArgs.size();
-            // Find divergence point
-            for (int i = usedArgs.size(); i < minLength; i++) {
-                final String first = this.getUsageString((AbstractArgument<?, ?, ?, ?>) matchingTrees.getFirst()[i]);
-                final int finalI = i;
-                final boolean allSame = matchingTrees.stream()
-                        .allMatch(arr ->
-                                this.getUsageString((AbstractArgument<?, ?, ?, ?>) arr[finalI]).equals(first)
-                        );
-                if (!allSame) {
-                    divergeIndex = i;
-                    break;
-                }
-            }
-            // Build common part
-            for (int i = 0; i < divergeIndex; i++)
-                usageString.append(" ").append(this.getUsageString((AbstractArgument<?, ?, ?, ?>) matchingTrees.getFirst()[i]));
+            // Find the longest tree that matches our used arguments
+            final AbstractArgumentTree<?, Argument<?>, CommandSender>[] longestTree = matchingTrees.stream()
+                    .max((arr1, arr2) -> Integer.compare(arr1.length, arr2.length))
+                    .orElse(matchingTrees.getFirst());
 
-            // Build divergent part using getUsageString for each option
-            if (matchingTrees.size() == 1) {
-                // Only one tree, show full path
-                final AbstractArgumentTree<?, Argument<?>, CommandSender>[] arr = matchingTrees.getFirst();
-                for (int i = divergeIndex; i < arr.length; i++)
-                    usageString.append(" ").append(this.getUsageString((AbstractArgument<?, ?, ?, ?>) arr[i]));
-            } else if (divergeIndex < minLength) {
-                // Multiple trees, show only the next argument at divergence
-                final List<String> options = new ArrayList<>();
-                for (AbstractArgumentTree<?, Argument<?>, CommandSender>[] arr : matchingTrees) {
-                    if (arr.length > divergeIndex) {
-                        options.add(this.getUsageString((AbstractArgument<?, ?, ?, ?>) arr[divergeIndex]));
+            // If there are multiple trees, check for divergence
+            if (matchingTrees.size() > 1) {
+                // Find divergence point among all matching trees
+                int divergeIndex = usedArgs.size();
+                for (int i = usedArgs.size(); i < longestTree.length; i++) {
+                    final String first = this.getUsageString((AbstractArgument<?, ?, ?, ?>) longestTree[i]);
+                    final int finalI = i;
+                    final boolean allSame = matchingTrees.stream()
+                            .filter(arr -> arr.length > finalI) // Only check trees that have this index
+                            .allMatch(arr -> this.getUsageString((AbstractArgument<?, ?, ?, ?>) arr[finalI]).equals(first));
+
+                    // If not all trees have the same argument at this position, this is divergence
+                    if (!allSame || matchingTrees.stream().anyMatch(arr -> arr.length <= finalI)) {
+                        divergeIndex = i;
+                        break;
                     }
                 }
-                final List<String> distinctOptions = options.stream().distinct().toList();
-                if (distinctOptions.size() > 1)
-                    usageString.append(" (").append(String.join(")(", distinctOptions)).append(")");
-                else if (distinctOptions.size() == 1)
-                    usageString.append(" ").append(distinctOptions.getFirst());
+
+                // Build common part up to divergence
+                for (int i = 0; i < divergeIndex; i++) {
+                    usageString.append(" ").append(this.getUsageString((AbstractArgument<?, ?, ?, ?>) longestTree[i]));
+                }
+
+                // If there's divergence at a specific point, show options only for that point
+                if (divergeIndex < longestTree.length) {
+                    int finalDivergeIndex = divergeIndex;
+                    final List<String> options = matchingTrees.stream()
+                            .filter(arr -> arr.length > finalDivergeIndex) // Only trees that have this index
+                            .map(arr -> this.getUsageString((AbstractArgument<?, ?, ?, ?>) arr[finalDivergeIndex]))
+                            .distinct()
+                            .toList();
+
+                    if (options.size() > 1) {
+                        usageString.append(" (").append(String.join("|", options)).append(")");
+                    } else if (!options.isEmpty()) {
+                        // Only one option at divergence, continue with longest tree
+                        for (int i = divergeIndex; i < longestTree.length; i++) {
+                            usageString.append(" ").append(this.getUsageString((AbstractArgument<?, ?, ?, ?>) longestTree[i]));
+                        }
+                    }
+                    // Stop here - don't continue after divergence when showing multiple options
+                }
+            } else {
+                // Single tree, show the full path
+                for (int i = 0; i < longestTree.length; i++) {
+                    usageString.append(" ").append(this.getUsageString((AbstractArgument<?, ?, ?, ?>) longestTree[i]));
+                }
             }
         }
 
