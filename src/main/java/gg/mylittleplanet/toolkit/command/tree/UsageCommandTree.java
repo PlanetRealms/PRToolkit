@@ -90,15 +90,78 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
                     .filter(t -> t instanceof AbstractArgument)
                     .map(t -> (AbstractArgument<?, ?, ?, ?>) t)
                     .toArray(AbstractArgument<?, ?, ?, ?>[]::new);
+
             if (tree instanceof Argument<?> arg && !arg.getExecutor().hasAnyExecutors()) {
+                // Find the current argument's position in the trees array
+                int currentArgIndex = -1;
+                for (int i = 0; i < trees.length; i++) {
+                    if (trees[i].equals(tree)) {
+                        currentArgIndex = i;
+                        break;
+                    }
+                }
 
-                // FIXME the issue is that there might be a node which has an executor at the end and is a perfect match
-                //  but then there is one more node which extends it and should have no help executor on the one same arg (which already had executor previously with the same exact usage till now)
-                //  and should only have the help commands on the next args
+                System.out.println("=== DEBUG setHelpExecutor ===");
+                System.out.println("Current arg: " + this.getUsageString((AbstractArgument<?, ?, ?, ?>) arg) + " at index " + currentArgIndex);
+                System.out.println("Current trees path: " + Arrays.stream(trees)
+                        .map(t -> this.getUsageString((AbstractArgument<?, ?, ?, ?>) t))
+                        .toList());
 
-                arg.executes((sender, args) -> {
-                    return this.sendHelpUsage(sender, args, arg, cmdArgs);
-                });
+                // Check if there's another tree node with an executor at the same logical position
+                boolean shouldSkipHelp = false;
+
+                for (AbstractArgumentTree<?, Argument<?>, CommandSender>[] treeNode : treeNodes) {
+                    System.out.println("Checking tree node: " + Arrays.stream(treeNode)
+                            .map(t -> this.getUsageString((AbstractArgument<?, ?, ?, ?>) t))
+                            .toList());
+
+                    // Skip if this is the same tree node we're currently processing
+                    if (treeNode == trees) {
+                        System.out.println("Skipping same tree node");
+                        continue;
+                    }
+
+                    // Check if this tree node has the same path up to current argument
+                    if (treeNode.length > currentArgIndex) {
+                        boolean pathMatches = true;
+                        for (int i = 0; i <= currentArgIndex; i++) {
+                            if (i >= trees.length) {
+                                pathMatches = false;
+                                break;
+                            }
+
+                            // Compare by usage string instead of reference equality
+                            String currentUsage = this.getUsageString((AbstractArgument<?, ?, ?, ?>) trees[i]);
+                            String treeUsage = this.getUsageString((AbstractArgument<?, ?, ?, ?>) treeNode[i]);
+
+                            if (!currentUsage.equals(treeUsage)) {
+                                pathMatches = false;
+                                break;
+                            }
+                        }
+
+                        System.out.println("Path matches up to index " + currentArgIndex + ": " + pathMatches);
+
+                        // If path matches and this tree node has an executor at the current position
+                        if (pathMatches && currentArgIndex < treeNode.length) {
+                            if (treeNode[currentArgIndex] instanceof Argument<?> nodeArg && nodeArg.getExecutor().hasAnyExecutors()) {
+                                System.out.println("Found executor at same position in tree node - skipping help");
+                                shouldSkipHelp = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                System.out.println("Should skip help: " + shouldSkipHelp);
+                System.out.println("=== END DEBUG ===\n");
+
+                // Only set help executor if there's no executor at the same position in any matching tree
+                if (!shouldSkipHelp) {
+                    arg.executes((sender, args) -> {
+                        return this.sendHelpUsage(sender, args, arg, cmdArgs);
+                    });
+                }
             }
         }
     }
