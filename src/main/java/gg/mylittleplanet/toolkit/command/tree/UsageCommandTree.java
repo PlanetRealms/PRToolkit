@@ -5,6 +5,7 @@ import dev.jorel.commandapi.AbstractCommandTree;
 import dev.jorel.commandapi.BukkitExecutable;
 import dev.jorel.commandapi.arguments.AbstractArgument;
 import dev.jorel.commandapi.arguments.Argument;
+import dev.jorel.commandapi.arguments.MultiLiteralArgument;
 import dev.jorel.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
@@ -266,8 +267,12 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
      * @return usage string
      */
     private String getUsageString(AbstractArgument<?, ?, ?, ?> arg) {
-        return arg.isOptional()
-                ? "[" + arg.getNodeName() + "]"
-                : arg.getHelpString();
+        if (arg.isOptional())
+            return "[" + arg.getNodeName() + "]";
+
+        if (arg instanceof MultiLiteralArgument multi)
+            return String.join("|", multi.getLiterals());
+
+        return arg.getHelpString();
     }
 }
