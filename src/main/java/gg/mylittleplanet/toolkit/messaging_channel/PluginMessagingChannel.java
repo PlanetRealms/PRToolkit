@@ -25,12 +25,28 @@ public class PluginMessagingChannel {
      *
      * @param player     The player to switch.
      * @param serverName The name of the server to switch to.
+     * @see #sendToServer(Player, String, String)
      */
     public void sendToServer(@NotNull Player player, @NotNull String serverName) {
         final ByteArrayDataOutput out = ByteStreams.newDataOutput();
         out.writeUTF("Connect");
         out.writeUTF(serverName);
         player.sendPluginMessage(plugin, "BungeeCord", out.toByteArray());
+    }
+
+    /**
+     * Switches a specified player to a specified server using the BungeeCord plugin messaging channel.
+     *
+     * @param msgSender  The player sending the command.
+     * @param playerName  The name of the player to switch.
+     * @param serverName The name of the server to switch to.
+     */
+    public void sendToServer(@NotNull Player msgSender, @NotNull String playerName, @NotNull String serverName) {
+        final ByteArrayDataOutput out = ByteStreams.newDataOutput();
+        out.writeUTF("ConnectOther");
+        out.writeUTF(playerName);
+        out.writeUTF(serverName);
+        msgSender.sendPluginMessage(plugin, "BungeeCord", out.toByteArray());
     }
 
     /**
