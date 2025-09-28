@@ -1,6 +1,7 @@
 package gg.mylittleplanet.toolkit.builder;
 
 import com.google.gson.JsonObject;
+import dev.lone.itemsadder.api.CustomStack;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.commons.utils.JSONUtils;
 import lombok.Getter;
@@ -8,6 +9,7 @@ import lombok.Setter;
 import lombok.SneakyThrows;
 import lombok.ToString;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
@@ -29,6 +31,7 @@ public class ConfigItemBuilder implements Cloneable {
     private @Nullable String display;
     private @NotNull List<String> lore = new ArrayList<>();
     private int customModel;
+    private @Nullable String itemsAdder;
     private @Nullable String base64;
     private @NotNull TagResolver @NotNull [] tagResolvers;
 
@@ -60,12 +63,14 @@ public class ConfigItemBuilder implements Cloneable {
             display = section.getString("display");
             lore = section.getStringList("lore");
             customModel = section.getInt("customModel");
+            itemsAdder = section.getString("itemsAdder");
             base64 = section.getString("base64");
         } else if (object != null) {
             material = JSONUtils.getStringOrDefault(object, "material", null);
             display = JSONUtils.getStringOrDefault(object, "display", null);
             lore = JSONUtils.jsonArrayToList(object.getAsJsonArray("lore"));
             customModel = JSONUtils.getIntOrDefault(object, "customModel", 0);
+            itemsAdder = JSONUtils.getStringOrDefault(object, "itemsAdder", null);
             base64 = JSONUtils.getStringOrDefault(object, "base64", null);
         }
     }
@@ -74,7 +79,11 @@ public class ConfigItemBuilder implements Cloneable {
         ItemBuilder builder;
         if (base64 != null)
             builder = new ItemBuilder(SkullCreator.itemFromBase64(base64));
-        else {
+        else if (itemsAdder != null) {
+            if (!Bukkit.getPluginManager().isPluginEnabled("ItemsAdder"))
+                throw new IllegalStateException("ItemsAdder is not enabled but is required for item: " + itemsAdder);
+            builder = new ItemBuilder(CustomStack.getInstance(itemsAdder).getItemStack());
+        } else {
             Objects.requireNonNull(material, "Material is required component of item");
             builder = new ItemBuilder(Material.getMaterial(material.toUpperCase()));
         }
@@ -84,7 +93,7 @@ public class ConfigItemBuilder implements Cloneable {
 
         builder.lore(ColorUtils.color(lore, tagResolvers));
 
-        if (customModel > 0)
+        if (customModel != 0)
             builder.customModel(customModel);
 
         return builder;

@@ -16,6 +16,7 @@ repositories {
     maven("https://maven.enginehub.org/repo/")
     maven("https://hub.jeff-media.com/nexus/repository/jeff-media-public/")
     maven("https://repo.extendedclip.com/content/repositories/placeholderapi/")
+    maven("https://maven.devs.beer/")
 }
 
 java {
@@ -37,6 +38,7 @@ dependencies {
     }
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.13")
     compileOnly("me.clip:placeholderapi:2.11.6")
+    compileOnly("dev.lone:api-itemsadder:4.0.10")
 }
 
 group = "gg.mylittleplanet"

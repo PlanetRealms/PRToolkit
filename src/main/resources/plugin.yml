@@ -4,6 +4,8 @@ main: gg.mylittleplanet.toolkit.MLPToolkit
 api-version: '1.21'
 authors:
   - Wega
+softdepend:
+  - ItemsAdder
 depend:
   - NBTAPI
   - WorldGuard
