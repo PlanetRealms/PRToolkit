@@ -67,5 +67,10 @@ public abstract class ConfigPropertyClass {
                 }
             }
         }
+
+        // Recursively process all nested classes
+        for (Class<?> nestedClass : clazz.getDeclaredClasses()) {
+            this.processFieldsForClass(nestedClass, instance);
+        }
     }
 }
