@@ -140,6 +140,18 @@ public class ConfigItemBuilder implements Cloneable {
         return this;
     }
 
+    public @NotNull ConfigItemBuilder setItemsAdder(@Nullable String itemsAdder) {
+        this.itemsAdder = itemsAdder;
+        return this;
+    }
+
+    public @NotNull ConfigItemBuilder setTypeFrom(@NotNull ConfigItemBuilder builder) {
+        this.material = builder.material;
+        this.itemsAdder = builder.itemsAdder;
+        this.base64 = builder.base64;
+        return this;
+    }
+
     @SneakyThrows
     @Override
     public ConfigItemBuilder clone() {
