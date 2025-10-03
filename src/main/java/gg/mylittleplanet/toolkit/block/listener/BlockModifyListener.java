@@ -29,41 +29,41 @@ public class BlockModifyListener implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onEntityChangeBlock(EntityChangeBlockEvent event) {
+    private void onEntityChangeBlock(EntityChangeBlockEvent event) {
         final Block block = event.getBlock();
         if (event.getTo() != block.getType() && !this.fire(block))
             event.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onExplode(BlockExplodeEvent event) {
+    private void onExplode(BlockExplodeEvent event) {
         event.blockList().removeIf(block -> !this.fire(block));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onExplode(EntityExplodeEvent event) {
+    private void onExplode(EntityExplodeEvent event) {
         event.blockList().removeIf(block -> !this.fire(block));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onBurn(BlockBurnEvent event) {
+    private void onBurn(BlockBurnEvent event) {
         final Block block = event.getBlock();
         if (!this.fire(block))
             event.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onPiston(BlockPistonExtendEvent event) {
+    private void onPiston(BlockPistonExtendEvent event) {
         onPiston(event.getBlocks(), event);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onPiston(BlockPistonRetractEvent event) {
+    private void onPiston(BlockPistonRetractEvent event) {
         onPiston(event.getBlocks(), event);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onFade(BlockFadeEvent event) {
+    private void onFade(BlockFadeEvent event) {
         final Block block = event.getBlock();
 
         if (block.getType() == Material.FIRE) return;
@@ -72,7 +72,7 @@ public class BlockModifyListener implements Listener {
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onStructure(StructureGrowEvent event) {
+    private void onStructure(StructureGrowEvent event) {
         if (event.getBlocks().stream()
                 .map(BlockState::getBlock)
                 .anyMatch(block -> !this.fire(block)))
@@ -80,10 +80,16 @@ public class BlockModifyListener implements Listener {
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onFertilize(BlockFertilizeEvent event) {
+    private void onFertilize(BlockFertilizeEvent event) {
         if (event.getBlocks().stream()
                 .map(BlockState::getBlock)
                 .anyMatch(block -> !this.fire(block)))
+            event.setCancelled(true);
+    }
+    
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    private void onBlockChange(BlockFromToEvent event) {
+        if (!this.fire(event.getToBlock()))
             event.setCancelled(true);
     }
 
