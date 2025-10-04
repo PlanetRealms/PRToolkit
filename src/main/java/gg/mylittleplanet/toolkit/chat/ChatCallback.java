@@ -174,7 +174,7 @@ public class ChatCallback<T> implements Listener {
 
         public static final IParser<Long> FORMATTED_LONG = input -> {
             try {
-                return COMPACT_NUMBER_FORMAT.parse(input).longValue();
+                return COMPACT_NUMBER_FORMAT.parse(input.toUpperCase()).longValue();
             } catch (Exception e) {
                 return null;
             }
