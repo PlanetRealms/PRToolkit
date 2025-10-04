@@ -17,6 +17,8 @@ import org.bukkit.event.world.StructureGrowEvent;
 
 import java.util.List;
 
+// FIXME what about liquids breaking things?
+// FIXME and crops trampling?
 public class BlockModifyListener implements Listener {
 
     /**
