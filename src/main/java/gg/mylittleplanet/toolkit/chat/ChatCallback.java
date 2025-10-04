@@ -14,6 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.math.BigInteger;
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -120,6 +121,8 @@ public class ChatCallback<T> implements Listener {
      * Provides built-in parsers for String, Integer, and Double types.
      */
     public static class Parser {
+        private static final NumberFormat COMPACT_NUMBER_FORMAT = NumberFormat.getCompactNumberInstance();
+
         /**
          * A parser that returns the input string as is.
          */
@@ -165,6 +168,14 @@ public class ChatCallback<T> implements Listener {
             try {
                 return Float.valueOf(input);
             } catch (NumberFormatException e) {
+                return null;
+            }
+        };
+
+        public static final IParser<Long> FORMATTED_LONG = input -> {
+            try {
+                return COMPACT_NUMBER_FORMAT.parse(input).longValue();
+            } catch (Exception e) {
                 return null;
             }
         };
