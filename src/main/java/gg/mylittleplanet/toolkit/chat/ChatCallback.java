@@ -1,8 +1,9 @@
 package gg.mylittleplanet.toolkit.chat;
 
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
-import gg.mylittleplanet.toolkit.MLPToolkit;
+import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
+import gg.mylittleplanet.toolkit.task.AbstractTask;
+import gg.mylittleplanet.toolkit.task.TaskConfiguration;
+import gg.mylittleplanet.toolkit.task.TaskContext;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -15,12 +16,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.math.BigInteger;
 import java.text.NumberFormat;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-import java.util.concurrent.TimeUnit;
+import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+
+import static gg.mylittleplanet.toolkit.MLPToolkit.INSTANCE;
 
 /**
  * A utility class to use player chat input using callbacks
@@ -28,15 +28,18 @@ import java.util.function.Predicate;
  * @param <T> Type to parse player input to
  */
 public class ChatCallback<T> implements Listener {
-    private static final Cache<UUID, ChatCallback<?>> RUNNING_CHAT_CONSUMERS = CacheBuilder.newBuilder()
-            .expireAfterWrite(1, TimeUnit.MINUTES)
-            .build();
+    private static final int DEFAULT_TIMEOUT = 30;
+    private static final Map<UUID, ChatCallback<?>> RUNNING_CHAT_CONSUMERS = new HashMap<>();
+
+    private final long expireTimestamp;
+
     private final IParser<T> parser;
     private final Player player;
     private final List<Consumer<T>> onSuccess = new ArrayList<>();
     private final List<Consumer<Player>> onCancel = new ArrayList<>();
     private final List<Consumer<String>> onFail = new ArrayList<>();
     private final List<Predicate<T>> onCondition = new ArrayList<>();
+    private final List<Runnable> onTimeout = new ArrayList<>();
 
     /**
      * Constructs a new ChatCallback instance.
@@ -45,12 +48,25 @@ public class ChatCallback<T> implements Listener {
      * @param parser        The parser used to parse the chat input into a desired type.
      */
     public ChatCallback(@NotNull Player player, @NotNull IParser<T> parser) {
+        this(player, DEFAULT_TIMEOUT, parser);
+    }
+
+    /**
+     * Constructs a new ChatCallback instance with a custom timeout.
+     *
+     * @param player        The player associated with this callback.
+     * @param timeout       The timeout time for this callback. Uses seconds.
+     * @param parser        The parser used to parse the chat input into a desired type.
+     */
+    public ChatCallback(@NotNull Player player, int timeout, @NotNull IParser<T> parser) {
         this.player = player;
         this.parser = parser;
-        final ChatCallback<?> previousCallback = RUNNING_CHAT_CONSUMERS.getIfPresent(player.getUniqueId());
+        final ChatCallback<?> previousCallback = RUNNING_CHAT_CONSUMERS.get(player.getUniqueId());
         if (previousCallback != null)
             previousCallback.cancel();
         RUNNING_CHAT_CONSUMERS.put(player.getUniqueId(), this);
+
+        this.expireTimestamp = System.currentTimeMillis() + (timeout * 1000L);
     }
 
     /**
@@ -98,6 +114,17 @@ public class ChatCallback<T> implements Listener {
     }
 
     /**
+     * Adds a callback to be executed when the operation times out.
+     *
+     * @param callback The onTimeout runnable.
+     * @return This ChatCallback instance.
+     */
+    public @NotNull ChatCallback<T> onTimeout(@NotNull Runnable callback) {
+        onTimeout.add(callback);
+        return this;
+    }
+
+    /**
      * Cancels the chat callback and removes it from the running callbacks map.
      */
     public void cancel() {
@@ -105,7 +132,16 @@ public class ChatCallback<T> implements Listener {
         onCancel.clear();
         onFail.clear();
         onCondition.clear();
-        RUNNING_CHAT_CONSUMERS.invalidate(player.getUniqueId());
+        onTimeout.clear();
+        RUNNING_CHAT_CONSUMERS.remove(player.getUniqueId());
+    }
+
+    /**
+     * Checks if this callback is expired.
+     * @return if it's expired or not
+     */
+    public boolean isExpired() {
+        return System.currentTimeMillis() >= this.expireTimestamp;
     }
 
     /**
@@ -182,21 +218,22 @@ public class ChatCallback<T> implements Listener {
     }
 
     static {
-        Bukkit.getServer().getPluginManager().registerEvents(new Listeners(), MLPToolkit.INSTANCE);
+        Bukkit.getServer().getPluginManager().registerEvents(new Listeners(), INSTANCE);
+        INSTANCE.getTaskScheduler().schedule(new Task());
     }
 
     private static class Listeners implements Listener {
 
         @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
         private void onPlayerQuit(PlayerQuitEvent event) {
-            ChatCallback<?> chatCallback = RUNNING_CHAT_CONSUMERS.getIfPresent(event.getPlayer().getUniqueId());
+            ChatCallback<?> chatCallback = RUNNING_CHAT_CONSUMERS.get(event.getPlayer().getUniqueId());
             if (chatCallback != null) chatCallback.cancel();
         }
 
         @EventHandler(priority = EventPriority.LOWEST)
         private <T> void onPlayerChat(AsyncPlayerChatEvent event) {
             final Player player = event.getPlayer();
-            final ChatCallback<T> chatCallback = (ChatCallback<T>) RUNNING_CHAT_CONSUMERS.getIfPresent(player.getUniqueId());
+            final ChatCallback<T> chatCallback = (ChatCallback<T>) RUNNING_CHAT_CONSUMERS.get(player.getUniqueId());
             if (chatCallback == null) return;
 
             event.setCancelled(true);
@@ -220,6 +257,33 @@ public class ChatCallback<T> implements Listener {
 
             chatCallback.onSuccess.forEach(callback -> callback.accept(parsedValue));
             chatCallback.cancel();
+        }
+    }
+
+    private static class Task extends AbstractTask {
+        public Task() {
+            super(INSTANCE);
+        }
+
+        @Override
+        protected @NotNull TaskConfiguration createConfiguration() {
+            return TaskConfiguration.builder()
+                    .interval(1L)
+                    .timeUnit(CustomTimeUnit.SECONDS)
+                    .build();
+        }
+
+        @Override
+        public void execute(@NotNull TaskContext context) {
+            final List<ChatCallback<?>> list = RUNNING_CHAT_CONSUMERS.values()
+                    .stream()
+                    .filter(ChatCallback::isExpired)
+                    .toList();
+
+            list.forEach(callback -> {
+                callback.onTimeout.forEach(Runnable::run);
+                callback.cancel();
+            });
         }
     }
 }
