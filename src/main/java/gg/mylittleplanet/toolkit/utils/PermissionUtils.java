@@ -25,7 +25,7 @@ public class PermissionUtils {
                     try {
                         return Integer.parseInt(perm.substring(perm.lastIndexOf(".") + 1));
                     } catch (NumberFormatException | IndexOutOfBoundsException e) {
-                        return 0;
+                        return defaultVal;
                     }
                 })
                 .findFirst()
