@@ -82,5 +82,8 @@ public class ConfigProperty<T> {
             }
             input.close();
         }
+
+        // preload the value
+        this.get();
     }
 }
