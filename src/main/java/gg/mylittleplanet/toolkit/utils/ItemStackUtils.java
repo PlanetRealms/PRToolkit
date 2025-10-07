@@ -10,33 +10,61 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @UtilityClass
 public class ItemStackUtils {
 
     /**
-     * Merges the ItemStacks from the given list to their maximum stack amount
+     * Merges a list of ItemStacks into as few stacks as possible, respecting max stack sizes.
+     * Similar items are combined up to their max stack size.
      *
-     * @param inputItems ItemStack to stack up
-     * @return List of stacked up items
+     * @param inputItems the list of ItemStacks to merge
+     * @return a new list of merged ItemStacks
      */
-    public static List<ItemStack> merge(@NotNull List<ItemStack> inputItems) {
-        List<ItemStack> copiedItems = new ArrayList<>(inputItems);
+    public static @NotNull List<@NotNull ItemStack> merge(@NotNull List<ItemStack> inputItems) {
+        final List<ItemStack> merged = new ArrayList<>();
+        for (final ItemStack original : inputItems) {
+            if (original == null) continue;
 
-        return new ArrayList<>(copiedItems.stream()
-                .collect(Collectors.toMap(
-                        itemStack -> itemStack,
-                        Function.identity(),
-                        (existing, replacement) -> {
-                            ItemStack mergedItem = existing.clone();
-                            mergedItem.setAmount(existing.getAmount() + replacement.getAmount());
-                            return mergedItem;
-                        }
-                ))
-                .values());
+            final ItemStack item = original.clone();
+            boolean mergedFlag = false;
+            for (final ItemStack existing : merged) {
+                if (existing.isSimilar(item) && existing.getAmount() < existing.getMaxStackSize()) {
+                    final int total = existing.getAmount() + item.getAmount();
+                    final int max = existing.getMaxStackSize();
+                    if (total <= max) {
+                        existing.setAmount(total);
+                        mergedFlag = true;
+                    } else {
+                        existing.setAmount(max);
+                        item.setAmount(total - max);
+                        // Continue merging the leftover amount
+                    }
+                    if (mergedFlag) break;
+                }
+            }
+            if (!mergedFlag)
+                merged.add(item.clone());
+        }
+        final List<ItemStack> result = new ArrayList<>();
+        for (final ItemStack stack : merged) {
+            int amount = stack.getAmount();
+            final int max = stack.getMaxStackSize();
+            while (amount > max) {
+                final ItemStack split = stack.clone();
+                split.setAmount(max);
+                result.add(split);
+                amount -= max;
+            }
+            if (amount > 0) {
+                final ItemStack split = stack.clone();
+                split.setAmount(amount);
+                result.add(split);
+            }
+        }
+        return result;
     }
+
 
     /**
      * Splits a collection of ItemStacks into individual ItemStacks, each with an amount of 1.
