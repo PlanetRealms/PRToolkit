@@ -3,6 +3,7 @@ package gg.mylittleplanet.toolkit;
 import dev.jorel.commandapi.CommandAPI;
 import dev.jorel.commandapi.CommandAPIBukkitConfig;
 import gg.mylittleplanet.commons.MLPCommons;
+import gg.mylittleplanet.toolkit.actionbar.ActionBarManager;
 import gg.mylittleplanet.toolkit.block.listener.BlockModifyListener;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -15,6 +16,7 @@ public final class MLPToolkit extends JavaPlugin {
     public static MLPToolkit INSTANCE;
     public static MLPCommons COMMONS;
     private final TaskScheduler taskScheduler = new TaskScheduler();
+    private ActionBarManager actionBarManager;
 
     @Override
     public void onLoad() {
@@ -31,6 +33,7 @@ public final class MLPToolkit extends JavaPlugin {
     public void onEnable() {
         CommandAPI.onEnable();
         Bukkit.getPluginManager().registerEvents(new BlockModifyListener(), this);
+        this.actionBarManager = new ActionBarManager(this);
     }
 
     @Override
