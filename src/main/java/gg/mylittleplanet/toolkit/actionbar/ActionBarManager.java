@@ -27,25 +27,29 @@ public class ActionBarManager {
 
     public @NotNull ActionBarData sendActionBar(@NotNull Player player,
                                                 int priority,
-                                                @NotNull Function<@NotNull Player, @NotNull Component> textProvider
+                                                @NotNull Function<@NotNull Player, @NotNull Component> textProvider,
+                                                boolean fadeOut
     ) {
-        return this.sendActionBar(player, priority, textProvider, null);
+        return this.sendActionBar(player, priority, textProvider, null, fadeOut);
     }
 
     public @NotNull ActionBarData sendTimedActionBar(@NotNull Player player,
                                                      int priority,
                                                      @NotNull Function<@NotNull Player, @NotNull Component> textProvider,
-                                                     long durationMillis) {
+                                                     long durationMillis,
+                                                     boolean fadeOut
+    ) {
         final long expireTimestamp = System.currentTimeMillis() + durationMillis;
-        return this.sendActionBar(player, priority, textProvider, p -> System.currentTimeMillis() < expireTimestamp);
+        return this.sendActionBar(player, priority, textProvider, p -> System.currentTimeMillis() < expireTimestamp, fadeOut);
     }
 
     public @NotNull ActionBarData sendActionBar(@NotNull Player player,
                                                 int priority,
                                                 @NotNull Function<@NotNull Player, @NotNull Component> textProvider,
-                                                @Nullable Predicate<@NotNull Player> condition
+                                                @Nullable Predicate<@NotNull Player> condition,
+                                                boolean fadeOut
     ) {
-        final ActionBarData data = new ActionBarData(priority, condition, textProvider);
+        final ActionBarData data = new ActionBarData(priority, condition, textProvider, fadeOut);
         this.sendActionBar(player, data);
 
         return data;

@@ -10,6 +10,7 @@ import java.util.function.Predicate;
 
 public record ActionBarData(int priority,
                             @Nullable Predicate<@NotNull Player> condition,
-                            @NotNull Function<@NotNull Player, @NotNull Component> textProvider
+                            @NotNull Function<@NotNull Player, @NotNull Component> textProvider,
+                            boolean fadeOut
 ) {
 }

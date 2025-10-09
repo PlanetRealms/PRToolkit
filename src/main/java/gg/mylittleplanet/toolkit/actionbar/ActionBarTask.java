@@ -4,6 +4,7 @@ import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -36,9 +37,16 @@ public class ActionBarTask extends AbstractTask {
                     final Player player = Bukkit.getPlayer(entry.getKey());
                     if (player == null) return true;
 
-                    final var condition = entry.getValue().condition();
+                    final var actionBarData = entry.getValue();
+                    final var condition = actionBarData.condition();
                     if (condition == null) return false;
-                    return !condition.test(player);
+                    final boolean cancel = !condition.test(player);
+
+                    // clear action bar if faded out
+                    if (cancel && !actionBarData.fadeOut())
+                        player.sendActionBar(Component.empty());
+
+                    return cancel;
                 })
                 .forEach(entry ->
                         this.actionBarManager.getActionBarDataMap()
