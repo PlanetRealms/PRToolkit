@@ -17,6 +17,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.net.URL;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * A simple builder to create ItemStack with a fluent API
@@ -203,6 +204,28 @@ public class ItemBuilder {
         lore.addAll(lines.stream()
                 .map(line -> ComponentUtils.decorationIfAbsent(line, TextDecoration.ITALIC, TextDecoration.State.FALSE))
                 .toList());
+        meta.lore(lore);
+        itemStack.setItemMeta(meta);
+        return this;
+    }
+
+    public ItemBuilder prependLore(Collection<Component> lines) {
+        List<Component> newLines = lines.stream()
+                .map(line -> ComponentUtils.decorationIfAbsent(line, TextDecoration.ITALIC, TextDecoration.State.FALSE))
+                .collect(Collectors.toCollection(ArrayList::new));
+        newLines.addAll(lore);
+        lore = newLines;
+        meta.lore(lore);
+        itemStack.setItemMeta(meta);
+        return this;
+    }
+
+    public ItemBuilder prependLoreLine(Component... lines) {
+        List<Component> newLines = Arrays.stream(lines)
+                .map(line -> ComponentUtils.decorationIfAbsent(line, TextDecoration.ITALIC, TextDecoration.State.FALSE))
+                .collect(Collectors.toCollection(ArrayList::new));
+        newLines.addAll(lore);
+        lore = newLines;
         meta.lore(lore);
         itemStack.setItemMeta(meta);
         return this;
@@ -481,6 +504,7 @@ public class ItemBuilder {
 
     /**
      * Build the item to a skull with the given texture
+     *
      * @param texture The texture of the skull
      * @return The ItemStack
      */
@@ -491,6 +515,7 @@ public class ItemBuilder {
 
     /**
      * Build the item to a skull with the given texture URL.
+     *
      * @param textureUrl The texture URL of the skull
      * @return The ItemStack
      */
@@ -501,6 +526,7 @@ public class ItemBuilder {
 
     /**
      * Build the item to a skull with the given UUID
+     *
      * @param uuid The UUID of the skull
      * @return The ItemStack
      */
