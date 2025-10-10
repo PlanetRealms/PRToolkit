@@ -164,6 +164,36 @@ public class SkullCreator {
         return item;
     }
 
+    public static @Nullable String getBase64(@NotNull ItemStack item) {
+        if (!(item.getItemMeta() instanceof SkullMeta meta))
+            return null;
+
+        PlayerProfile profile = meta.getPlayerProfile();
+        if (profile == null)
+            return null;
+
+        PlayerTextures textures = profile.getTextures();
+        URL skin = textures.getSkin();
+        if (skin == null)
+            return null;
+
+        String url = skin.toString();
+        String toEncode = "{\"textures\":{\"SKIN\":{\"url\":\"" + url + "\"}}}";
+        return Base64.getEncoder().encodeToString(toEncode.getBytes());
+    }
+
+    public static @NotNull ItemStack copyFrom(@NotNull ItemStack applyTo, @NotNull ItemStack copyFrom) {
+        if (!(applyTo.getItemMeta() instanceof SkullMeta applyToMeta))
+            return applyTo;
+
+        if (!(copyFrom.getItemMeta() instanceof SkullMeta copyFromMeta))
+            return applyTo;
+
+        applyToMeta.setPlayerProfile(copyFromMeta.getPlayerProfile());
+        applyTo.setItemMeta(applyToMeta);
+        return applyTo;
+    }
+
     /**
      * Sets the block to a skull with the given name.
      *

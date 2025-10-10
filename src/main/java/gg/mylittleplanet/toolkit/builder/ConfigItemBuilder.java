@@ -1,7 +1,6 @@
 package gg.mylittleplanet.toolkit.builder;
 
 import com.google.gson.JsonObject;
-import dev.lone.itemsadder.api.CustomStack;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.commons.utils.JSONUtils;
 import lombok.Getter;
@@ -13,6 +12,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -82,7 +82,7 @@ public class ConfigItemBuilder implements Cloneable {
         else if (itemsAdder != null) {
             if (!Bukkit.getPluginManager().isPluginEnabled("ItemsAdder"))
                 throw new IllegalStateException("ItemsAdder is not enabled but is required for item: " + itemsAdder);
-            builder = new ItemBuilder(CustomStack.getInstance(itemsAdder).getItemStack());
+            builder = new ItemBuilder(dev.lone.itemsadder.api.CustomStack.getInstance(itemsAdder).getItemStack());
         } else {
             Objects.requireNonNull(material, "Material is required component of item");
             builder = new ItemBuilder(Material.getMaterial(material.toUpperCase()));
@@ -149,6 +149,21 @@ public class ConfigItemBuilder implements Cloneable {
         this.material = builder.material;
         this.itemsAdder = builder.itemsAdder;
         this.base64 = builder.base64;
+        this.customModel = builder.customModel;
+        return this;
+    }
+
+    public @NotNull ConfigItemBuilder setTypeFrom(@NotNull ItemStack item) {
+        this.base64 = SkullCreator.getBase64(item);
+        this.material = item.getType().name();
+        this.itemsAdder = null;
+        if (Bukkit.getPluginManager().isPluginEnabled("ItemsAdder")) {
+            dev.lone.itemsadder.api.CustomStack customStack = dev.lone.itemsadder.api.CustomStack.byItemStack(item);
+            if (customStack != null)
+                this.itemsAdder = customStack.getNamespacedID();
+        }
+        final ItemMeta meta = item.getItemMeta();
+        this.customModel = meta != null ? meta.getCustomModelData() : 0;
         return this;
     }
 
