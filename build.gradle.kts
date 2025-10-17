@@ -32,6 +32,7 @@ dependencies {
     implementation("com.github.stefvanschie.inventoryframework:IF:0.11.1")
     implementation("com.jeff-media:MorePersistentDataTypes:2.4.0")
     implementation("com.jeff-media:custom-block-data:2.2.3")
+    implementation("de.rapha149.signgui:signgui:2.5.4")
     compileOnly("de.tr7zw:item-nbt-api-plugin:2.15.1")
     compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit:2.12.3") {
         isTransitive = false
@@ -64,6 +65,7 @@ tasks {
         relocate("com.github.stefvanschie.inventoryframework", "gg.mylittleplanet.IF")
         relocate("com.jeff_media.customblockdata", "gg.mylittleplanet.customblockdata")
         relocate("dev.morphia", "gg.mylittleplanet.morphia")
+        relocate("de.rapha149.signgui", "gg.mylittleplanet.signgui")
     }
 
     assemble {
