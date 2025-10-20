@@ -91,7 +91,7 @@ public abstract class AbstractCallback<T extends AbstractCallback<T, V>, V> {
      * @param callback The onSuccess callback.
      * @return This callback instance.
      */
-    public final @NotNull T onSuccess(@NotNull Consumer<V> callback) {
+    public final @NotNull T onSuccess(@NotNull Consumer<@NotNull V> callback) {
         onSuccess.add(callback);
         return (T) this;
     }
@@ -113,7 +113,7 @@ public abstract class AbstractCallback<T extends AbstractCallback<T, V>, V> {
      * @param callback The onFail callback.
      * @return This callback instance.
      */
-    public final @NotNull T onFail(@NotNull Consumer<String> callback) {
+    public final @NotNull T onFail(@NotNull Consumer<@NotNull String> callback) {
         onFail.add(callback);
         return (T) this;
     }
@@ -124,7 +124,7 @@ public abstract class AbstractCallback<T extends AbstractCallback<T, V>, V> {
      * @param condition The onCondition predicate.
      * @return This callback instance.
      */
-    public final @NotNull T onCondition(@NotNull Predicate<V> condition) {
+    public final @NotNull T onCondition(@NotNull Predicate<@NotNull V> condition) {
         onCondition.add(condition);
         return (T) this;
     }

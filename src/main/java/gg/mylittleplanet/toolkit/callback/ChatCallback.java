@@ -1,6 +1,5 @@
 package gg.mylittleplanet.toolkit.callback;
 
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -14,10 +13,8 @@ import static gg.mylittleplanet.toolkit.MLPToolkit.INSTANCE;
 
 public class ChatCallback<T> extends AbstractCallback<ChatCallback<T>, T> {
 
-    private @Nullable Component promptMessage;
-
     /**
-     * Constructs a new SignCallback instance.
+     * Constructs a new ChatCallback instance.
      *
      * @param parser The parser used to parse the chat input into a desired type.
      * @param player Player to request input from
@@ -28,8 +25,6 @@ public class ChatCallback<T> extends AbstractCallback<ChatCallback<T>, T> {
 
     @Override
     protected void initialize(@NotNull Player player) {
-        if (this.promptMessage != null)
-            player.sendMessage(this.promptMessage);
     }
 
     @Override
@@ -37,15 +32,6 @@ public class ChatCallback<T> extends AbstractCallback<ChatCallback<T>, T> {
         return CallbackType.CHAT;
     }
 
-    /**
-     * Adds a prompt message when receiving the callback.
-     * @param message Message to send
-     * @return Instance of the callback
-     */
-    public @NotNull ChatCallback<T> withPromptMessage(@Nullable Component message) {
-        this.promptMessage = message;
-        return this;
-    }
 
     static {
         Bukkit.getServer().getPluginManager().registerEvents(new Listeners(), INSTANCE);
