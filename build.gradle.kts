@@ -14,7 +14,6 @@ repositories {
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://repo.codemc.io/repository/maven-public/")
     maven("https://maven.enginehub.org/repo/")
-    maven("https://hub.jeff-media.com/nexus/repository/jeff-media-public/")
     maven("https://repo.extendedclip.com/content/repositories/placeholderapi/")
     maven("https://maven.devs.beer/")
 }

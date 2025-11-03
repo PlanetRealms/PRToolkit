@@ -1,5 +1,6 @@
 package gg.mylittleplanet.toolkit.utils;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import lombok.experimental.UtilityClass;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
@@ -26,8 +27,11 @@ public class PlaceholderUtils {
             // Then get PAPI to parse the placeholder for the given player.
             final String parsedPlaceholder = PlaceholderAPI.setPlaceholders(player, '%' + papiPlaceholder + '%');
 
+            // Turn into legacy section colored string.
+            final String coloredPlaceholder = ColorUtils.toColoredLegacy(parsedPlaceholder);
+
             // We need to turn this ugly legacy string into a nice component.
-            final Component componentPlaceholder = LegacyComponentSerializer.legacySection().deserialize(parsedPlaceholder);
+            final Component componentPlaceholder = LegacyComponentSerializer.legacySection().deserialize(coloredPlaceholder);
 
             // Finally, return the tag instance to insert the placeholder!
             return Tag.selfClosingInserting(componentPlaceholder);
