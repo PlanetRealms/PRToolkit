@@ -77,7 +77,6 @@ public class ConfigProperty<T> {
             if (defaultConfig.contains(path)) {
                 Object defaultValue = defaultConfig.get(path);
                 config.set(path, defaultValue);
-                // FIXME doesn't seem to work for subclasses!!
                 propertyClass.getPlugin().getLogger().warning("Auto-populated missing config value: " + path + " with default value: " + defaultValue);
                 config.save(propertyClass.getFile());
             }
