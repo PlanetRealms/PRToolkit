@@ -2,6 +2,7 @@ package gg.mylittleplanet.toolkit.block.listener;
 
 import gg.mylittleplanet.toolkit.block.event.BlockModifyEvent;
 import gg.mylittleplanet.toolkit.block.event.BlockPistonLocationModifyEvent;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -54,12 +55,12 @@ public class BlockModifyListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     private void onPiston(BlockPistonExtendEvent event) {
-        onPiston(event.getBlocks(), event);
+        this.onPiston(event.getBlocks(), event);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     private void onPiston(BlockPistonRetractEvent event) {
-        onPiston(event.getBlocks(), event);
+        this.onPiston(event.getBlocks(), event);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -94,21 +95,31 @@ public class BlockModifyListener implements Listener {
     }
 
     private void onPiston(List<Block> blocks, BlockPistonEvent bukkitEvent) {
+        final Block piston = bukkitEvent.getBlock();
         final BlockFace direction = bukkitEvent.getDirection();
+
+        // Fire event for the block at the new piston location
+        final Location newLocation = piston.getLocation().add(
+                direction.getModX(),
+                direction.getModY(),
+                direction.getModZ()
+        );
+        if (!this.fire(newLocation.getBlock())) {
+            bukkitEvent.setCancelled(true);
+        }
+
         blocks.forEach(block -> {
             final PistonMoveReaction reaction = block.getPistonMoveReaction();
             if (reaction == PistonMoveReaction.BREAK) {
                 if (!this.fire(block))
                     bukkitEvent.setCancelled(true);
-
                 return;
             }
-
             final Block destinationBlock = block.getRelative(direction);
             if (destinationBlock.equals(block)) return;
-
             if (!new BlockPistonLocationModifyEvent(block, destinationBlock).callEvent())
                 bukkitEvent.setCancelled(true);
         });
     }
+
 }
