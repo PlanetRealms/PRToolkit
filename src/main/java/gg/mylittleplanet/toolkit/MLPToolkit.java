@@ -7,6 +7,7 @@ import gg.mylittleplanet.toolkit.actionbar.ActionBarManager;
 import gg.mylittleplanet.toolkit.block.listener.BlockModifyListener;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.toolkit.utils.EnchantmentUtils;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -27,6 +28,7 @@ public final class MLPToolkit extends JavaPlugin {
         CommandAPI.onLoad(new CommandAPIBukkitConfig(this)
                 .shouldHookPaperReload(true)
         );
+        EnchantmentUtils.initEnchantmentDisplayNames();
     }
 
     @Override
