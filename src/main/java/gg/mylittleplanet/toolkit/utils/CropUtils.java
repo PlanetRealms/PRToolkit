@@ -18,9 +18,16 @@ public class CropUtils {
                  SWEET_BERRY_BUSH,
                  KELP,
                  BAMBOO,
+                 BAMBOO_SAPLING,
                  SUGAR_CANE,
                  CACTUS,
-                 MUSHROOM_STEM -> true;
+                 MUSHROOM_STEM,
+                 MELON_STEM,
+                 ATTACHED_MELON_STEM,
+                 MELON,
+                 PUMPKIN_STEM,
+                 ATTACHED_PUMPKIN_STEM,
+                 PUMPKIN -> true;
             default -> false;
         };
     }
