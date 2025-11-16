@@ -70,7 +70,8 @@ public class ConfigProperty<T> {
         final YamlConfiguration config = propertyClass.getConfig();
         if (!config.contains(path)) {
             // Load default config from resources
-            final InputStream input = propertyClass.getPlugin().getResource(propertyClass.getFile().getName());
+            final String relativePath = propertyClass.getPlugin().getDataFolder().toPath().relativize(propertyClass.getFile().toPath()).toString();
+            final InputStream input = propertyClass.getPlugin().getResource(relativePath);
             if (input == null) return;
 
             final YamlConfiguration defaultConfig = YamlConfiguration.loadConfiguration(new InputStreamReader(input));
@@ -79,6 +80,8 @@ public class ConfigProperty<T> {
                 config.set(path, defaultValue);
                 propertyClass.getPlugin().getLogger().warning("Auto-populated missing config value: " + path + " with default value: " + defaultValue);
                 config.save(propertyClass.getFile());
+            } else {
+                propertyClass.getPlugin().getLogger().severe("No default value found for missing config path: " + path);
             }
             input.close();
         }
