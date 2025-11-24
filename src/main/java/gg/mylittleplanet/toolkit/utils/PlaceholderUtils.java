@@ -10,6 +10,10 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collection;
+import java.util.List;
+import java.util.ListIterator;
+
 @UtilityClass
 public class PlaceholderUtils {
 
@@ -36,5 +40,20 @@ public class PlaceholderUtils {
             // Finally, return the tag instance to insert the placeholder!
             return Tag.selfClosingInserting(componentPlaceholder);
         });
+    }
+
+    public static void replace(@NotNull List<@NotNull String> sourceList,
+                               @NotNull String placeholder,
+                               @NotNull Collection<@NotNull String> replacementCollection) {
+        final ListIterator<String> iterator = sourceList.listIterator();
+        while (iterator.hasNext()) {
+            final String next = iterator.next();
+            if (next.equalsIgnoreCase(placeholder)) {
+                iterator.remove();
+
+                for (String value : replacementCollection)
+                    iterator.add(value);
+            }
+        }
     }
 }

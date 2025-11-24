@@ -1,8 +1,11 @@
 package gg.mylittleplanet.toolkit.builder;
 
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
 import com.google.gson.JsonObject;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.commons.utils.JSONUtils;
+import gg.mylittleplanet.toolkit.utils.PlaceholderUtils;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.SneakyThrows;
@@ -16,9 +19,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 @Getter
 @ToString
@@ -34,6 +35,7 @@ public class ConfigItemBuilder implements Cloneable {
     private @Nullable String itemsAdder;
     private @Nullable String base64;
     private @NotNull TagResolver @NotNull [] tagResolvers;
+    private @NotNull Multimap<@NotNull String, @NotNull String> listReplacements = HashMultimap.create();
 
     public ConfigItemBuilder(@NotNull ConfigurationSection section) {
         this(section, new TagResolver[0]);
@@ -91,6 +93,9 @@ public class ConfigItemBuilder implements Cloneable {
         if (display != null)
             builder.displayName(ColorUtils.color(display, tagResolvers));
 
+        for (Map.Entry<String, Collection<String>> entry : this.listReplacements.asMap().entrySet())
+            PlaceholderUtils.replace(this.lore, entry.getKey(), entry.getValue());
+
         builder.lore(ColorUtils.color(lore, tagResolvers));
 
         if (customModel != 0)
@@ -112,6 +117,11 @@ public class ConfigItemBuilder implements Cloneable {
         List<TagResolver> list = new ArrayList<>(List.of(this.tagResolvers));
         list.addAll(List.of(tagResolvers));
         this.tagResolvers = list.toArray(TagResolver[]::new);
+        return this;
+    }
+
+    public @NotNull ConfigItemBuilder addListReplacement(@NotNull String key, @NotNull Collection<@NotNull String> values) {
+        this.listReplacements.putAll(key, values);
         return this;
     }
 
