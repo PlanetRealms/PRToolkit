@@ -55,7 +55,7 @@ public class ChatCallback<T> extends AbstractCallback<ChatCallback<T>, T> {
                 return;
             }
 
-            final @Nullable T parsedValue = (T) callback.parser.parse(msg);
+            final @Nullable T parsedValue = callback.parser.parse(msg);
             if (parsedValue == null) {
                 callback.onFail.forEach(consumer -> consumer.accept(msg));
                 return;
