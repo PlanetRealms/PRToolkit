@@ -18,6 +18,7 @@ import org.bukkit.event.world.StructureGrowEvent;
 
 import java.util.List;
 
+// FIXME don't we need to listen to BlockIgniteEvent too?
 public class BlockModifyListener implements Listener {
 
     /**
