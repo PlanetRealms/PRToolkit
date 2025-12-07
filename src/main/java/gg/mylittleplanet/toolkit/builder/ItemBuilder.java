@@ -8,6 +8,7 @@ import lombok.ToString;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -138,6 +139,11 @@ public class ItemBuilder {
      */
     public ItemBuilder customModel(int modelData) {
         this.meta.setCustomModelData(modelData);
+        return this;
+    }
+
+    public ItemBuilder itemModel(@NotNull NamespacedKey key) {
+        this.meta.setItemModel(key);
         return this;
     }
 

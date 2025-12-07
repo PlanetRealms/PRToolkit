@@ -13,6 +13,7 @@ import lombok.ToString;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -32,10 +33,11 @@ public class ConfigItemBuilder implements Cloneable {
     private @Nullable String display;
     private @NotNull List<String> lore = new ArrayList<>();
     private int customModel;
+    private @Nullable String itemModel;
     private @Nullable String itemsAdder;
     private @Nullable String base64;
     private @NotNull TagResolver @NotNull [] tagResolvers;
-    private @NotNull Multimap<@NotNull String, @NotNull String> listReplacements = HashMultimap.create();
+    private final @NotNull Multimap<@NotNull String, @NotNull String> listReplacements = HashMultimap.create();
 
     public ConfigItemBuilder(@NotNull ConfigurationSection section) {
         this(section, new TagResolver[0]);
@@ -65,6 +67,7 @@ public class ConfigItemBuilder implements Cloneable {
             display = section.getString("display");
             lore = section.getStringList("lore");
             customModel = section.getInt("customModel");
+            itemModel = section.getString("itemModel");
             itemsAdder = section.getString("itemsAdder");
             base64 = section.getString("base64");
         } else if (object != null) {
@@ -72,6 +75,7 @@ public class ConfigItemBuilder implements Cloneable {
             display = JSONUtils.getStringOrDefault(object, "display", null);
             lore = JSONUtils.jsonArrayToList(object.getAsJsonArray("lore"));
             customModel = JSONUtils.getIntOrDefault(object, "customModel", 0);
+            itemModel = JSONUtils.getStringOrDefault(object, "itemModel", null);
             itemsAdder = JSONUtils.getStringOrDefault(object, "itemsAdder", null);
             base64 = JSONUtils.getStringOrDefault(object, "base64", null);
         }
@@ -100,6 +104,12 @@ public class ConfigItemBuilder implements Cloneable {
 
         if (customModel != 0)
             builder.customModel(customModel);
+
+        if (itemModel != null) {
+            String[] split = itemModel.split(":");
+            NamespacedKey key = new NamespacedKey(split[0], split[1]);
+            builder.itemModel(key);
+        }
 
         return builder;
     }
