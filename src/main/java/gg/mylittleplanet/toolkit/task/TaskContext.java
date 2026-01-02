@@ -3,6 +3,7 @@ package gg.mylittleplanet.toolkit.task;
 import lombok.Getter;
 import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Context object providing runtime information about a task's execution.
@@ -46,6 +47,29 @@ public class TaskContext {
         if (!this.isCancelled()) {
             bukkitTask.cancel();
             task.onComplete(this, Task.CompletionReason.CANCELLED);
+        }
+    }
+
+    /**
+     * Cancels the execution of this task without notifying the task.
+     * If the task is already cancelled, this method has no effect.
+     */
+    public void cancelSilently() {
+        if (!this.isCancelled())
+            bukkitTask.cancel();
+    }
+
+    /**
+     * Cancels the execution of this task with a specific reason.
+     * If the task is already cancelled, this method has no effect.
+     *
+     * @param reason The reason for cancellation, or null to skip notifying the task of completion
+     */
+    public void cancel(@Nullable Task.CompletionReason reason) {
+        if (!this.isCancelled()) {
+            bukkitTask.cancel();
+            if (reason != null)
+                task.onComplete(this, reason);
         }
     }
 

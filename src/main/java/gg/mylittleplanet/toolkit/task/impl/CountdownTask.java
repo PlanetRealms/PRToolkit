@@ -17,12 +17,12 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class CountdownTask extends AbstractTask {
-    private final @NotNull Set<@NotNull Player> players;
-    private final int seconds;
-    private final int[] messagesAtSeconds;
-    private final @NotNull Function<@NotNull Integer, @NotNull Component> messageSupplier;
-    private final @Nullable Consumer<Task.@NotNull CompletionReason> onComplete;
-    private int currentSeconds;
+    protected final @NotNull Set<@NotNull Player> players;
+    protected final int seconds;
+    protected final int[] messagesAtSeconds;
+    protected final @NotNull Function<@NotNull Integer, @NotNull Component> messageSupplier;
+    protected final @Nullable Consumer<Task.@NotNull CompletionReason> onComplete;
+    protected int currentSeconds;
 
     public CountdownTask(@NotNull JavaPlugin plugin,
                          @NotNull Set<@NotNull Player> players,
