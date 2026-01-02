@@ -9,6 +9,8 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -48,6 +50,11 @@ public class ItemBuilder {
     private short durability;
     @Getter
     private boolean unbreakable;
+    @Getter
+    private final Map<Attribute, AttributeModifier> attributes = new HashMap<>();
+    @Getter
+    private boolean glowing;
+    private boolean save = false;
 
     /**
      * Create a new ItemBuilder
@@ -116,6 +123,9 @@ public class ItemBuilder {
         lore.addAll(builder.lore);
         flags.addAll(builder.flags);
         enchantments.putAll(builder.enchantments);
+        attributes.putAll(builder.attributes);
+        glowing = builder.glowing;
+        save = builder.save;
         itemStack.setItemMeta(meta);
     }
 
@@ -463,6 +473,35 @@ public class ItemBuilder {
     }
 
     /**
+     * Add an Attribute with AttributeModifier to the item.
+     *
+     * @param attribute The attribute to add
+     * @param modifier Attribute modifier
+     * @return The ItemBuilder
+     */
+    public ItemBuilder addAttribute(Attribute attribute, AttributeModifier modifier) {
+        this.attributes.put(attribute, modifier);
+        this.meta.addAttributeModifier(attribute, modifier);
+        this.itemStack.setItemMeta(this.meta);
+        return this;
+    }
+
+    /**
+     * Remove an Attribute with AttributeModifier from the item.
+     *
+     * @param attribute The attribute type to remove
+     * @return The ItemBuilder
+     */
+    public ItemBuilder removeAttribute(Attribute attribute) {
+        if (!attributes.containsKey(attribute)) return this;
+
+        this.attributes.remove(attribute);
+        this.meta.removeAttributeModifier(attribute);
+        this.itemStack.setItemMeta(this.meta);
+        return this;
+    }
+
+    /**
      * Damage the item. The value given will be subtracted to the current item life.
      *
      * @param damage The damage to deal
@@ -480,7 +519,20 @@ public class ItemBuilder {
      */
     public ItemBuilder unbreakable(boolean unbreakable) {
         this.unbreakable = unbreakable;
-        meta.setUnbreakable(true);
+        meta.setUnbreakable(unbreakable);
+        itemStack.setItemMeta(meta);
+        return this;
+    }
+
+    /**
+     * Set the item's glint state
+     *
+     * @param glowing If set to true, item will have a glint even with no enchantments.
+     * @return the ItemBuilder
+     */
+    public ItemBuilder glowing(boolean glowing) {
+        this.glowing = glowing;
+        meta.setEnchantmentGlintOverride(glowing);
         itemStack.setItemMeta(meta);
         return this;
     }

@@ -32,6 +32,8 @@ public class ConfigItemBuilder implements Cloneable {
     private @Nullable String material;
     private @Nullable String display;
     private @NotNull List<String> lore = new ArrayList<>();
+    private int amount = 1;
+    private boolean glowing;
     private int customModel;
     private @Nullable String itemModel;
     private @Nullable String itemsAdder;
@@ -66,18 +68,22 @@ public class ConfigItemBuilder implements Cloneable {
             material = section.getString("material");
             display = section.getString("display");
             lore = section.getStringList("lore");
+            amount = section.getInt("amount", 1);
             customModel = section.getInt("customModel");
             itemModel = section.getString("itemModel");
             itemsAdder = section.getString("itemsAdder");
             base64 = section.getString("base64");
+            glowing = section.getBoolean("glowing");
         } else if (object != null) {
             material = JSONUtils.getStringOrDefault(object, "material", null);
             display = JSONUtils.getStringOrDefault(object, "display", null);
             lore = JSONUtils.jsonArrayToList(object.getAsJsonArray("lore"));
+            amount = JSONUtils.getIntOrDefault(object, "amount", 1);
             customModel = JSONUtils.getIntOrDefault(object, "customModel", 0);
             itemModel = JSONUtils.getStringOrDefault(object, "itemModel", null);
             itemsAdder = JSONUtils.getStringOrDefault(object, "itemsAdder", null);
             base64 = JSONUtils.getStringOrDefault(object, "base64", null);
+            glowing = JSONUtils.getBooleanOrDefault(object, "glowing", false);
         }
     }
 
@@ -102,7 +108,10 @@ public class ConfigItemBuilder implements Cloneable {
 
         builder.lore(ColorUtils.color(lore, tagResolvers));
 
-        if (customModel != 0)
+        if (amount > 0)
+            builder.amount(amount);
+
+        if (customModel > 0)
             builder.customModel(customModel);
 
         if (itemModel != null) {
@@ -195,6 +204,7 @@ public class ConfigItemBuilder implements Cloneable {
         clone.customModel = this.customModel;
         clone.display = this.display;
         clone.material = this.material;
+        clone.glowing = this.glowing;
         clone.lore = new ArrayList<>(this.lore);
         clone.tagResolvers = this.tagResolvers.clone();
         clone.object = this.object != null ? this.object.deepCopy() : null;

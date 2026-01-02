@@ -60,14 +60,13 @@ public class CancelMoveEntity {
             if (!event.hasChangedPosition() && !event.hasChangedOrientation()) return;
 
             boolean isRotating = event.hasChangedOrientation();
-            if (ENTITY_PREDICATES.entrySet().stream().anyMatch(entry -> {
-                Predicate<Entity> predicate = entry.getKey();
-                boolean canRotate = entry.getValue();
+            if (ENTITY_PREDICATES.entrySet().stream()
+                    .filter(entry -> entry.getKey().test(entity))
+                    .anyMatch(entry -> {
+                        boolean canRotate = entry.getValue();
 
-                if ((canRotate || !isRotating) && !event.hasChangedPosition()) return false;
-
-                return canRotate || !isRotating && predicate.test(entity);
-            })) {
+                        return (!canRotate && isRotating) || event.hasChangedPosition();
+                    })) {
                 event.setCancelled(true);
             }
         }

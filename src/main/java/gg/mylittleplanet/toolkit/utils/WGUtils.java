@@ -51,13 +51,14 @@ public class WGUtils {
     }
 
     /**
-     * Get all regions
+     * Get all regions across all worlds except the global region as that one would duplicate the map keys
      *
      * @return All regions
      */
     public static Map<String, ProtectedRegion> getRegions() {
         return WorldGuard.getInstance().getPlatform().getRegionContainer().getLoaded().stream()
                 .flatMap(regionManager -> regionManager.getRegions().entrySet().stream())
+                .filter(region -> !region.getKey().equals("__global__"))
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
