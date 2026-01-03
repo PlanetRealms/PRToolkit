@@ -39,6 +39,7 @@ public class ChatCallback<T> extends AbstractCallback<ChatCallback<T>, T> {
 
     private static class Listeners implements Listener {
 
+        // don't ignoreCancelled
         @EventHandler(priority = EventPriority.LOWEST)
         private <T> void onPlayerChat(AsyncPlayerChatEvent event) {
             final Player player = event.getPlayer();
