@@ -1,0 +1,2 @@
+server-id: GI1 # Game Instance 1 - every server should have a unique ID
+server-type: PLANETS
