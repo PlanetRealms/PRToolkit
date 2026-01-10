@@ -8,7 +8,7 @@ import dev.jorel.commandapi.arguments.Argument;
 import dev.jorel.commandapi.arguments.MultiLiteralArgument;
 import dev.jorel.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
+import gg.mylittleplanet.protocol.sound.MLPSound;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -32,7 +32,7 @@ public class UsageCommandTree extends AbstractCommandTree<UsageCommandTree, Argu
     /**
      * Optional sound played on incorrect usage.
      */
-    public static @Nullable ConfigSound INCORRECT_USAGE_SOUND;
+    public static @Nullable MLPSound INCORRECT_USAGE_SOUND;
 
     private final List<AbstractArgumentTree<?, Argument<?>, CommandSender>[]> treeNodes = new ArrayList<>();
 
