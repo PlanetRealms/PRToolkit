@@ -15,6 +15,7 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.EnchantmentUtils;
 import lombok.Getter;
 import org.bukkit.Bukkit;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 @Getter
@@ -34,13 +35,6 @@ public final class MLPToolkit extends JavaPlugin {
         INSTANCE = this;
         DEBUG_LOGGER = DebugLoggerFactory.create(this.getLogger(), "MLP", DebugLevel.INFO);
 
-        this.serverId = this.getConfig().getString("server-id");
-        this.serverType = ProtocolServerType.valueOf(this.getConfig().getString("server-type"));
-
-        COMMONS = MLPCommons.init(new MLPCommons(
-                runnable -> taskScheduler.schedule(Tasks.async(this, ctx -> runnable.run()))
-        ));
-        PROTOCOL = MLPProtocol.init(new MLPProtocol(DEBUG_LOGGER, serverId, serverType));
         CommandAPI.onLoad(new CommandAPIBukkitConfig(this)
                 .shouldHookPaperReload(true)
         );
@@ -50,6 +44,17 @@ public final class MLPToolkit extends JavaPlugin {
     @Override
     public void onEnable() {
         CommandAPI.onEnable();
+
+        this.saveDefaultConfig();
+        final FileConfiguration config = this.getConfig();
+        this.serverId = config.getString("server-id");
+        this.serverType = ProtocolServerType.valueOf(config.getString("server-type"));
+
+        COMMONS = MLPCommons.init(new MLPCommons(
+                runnable -> taskScheduler.schedule(Tasks.async(this, ctx -> runnable.run()))
+        ));
+        PROTOCOL = MLPProtocol.init(new MLPProtocol(DEBUG_LOGGER, serverId, serverType));
+
         Bukkit.getPluginManager().registerEvents(new BlockModifyListener(), this);
         this.actionBarManager = new ActionBarManager(this);
     }
