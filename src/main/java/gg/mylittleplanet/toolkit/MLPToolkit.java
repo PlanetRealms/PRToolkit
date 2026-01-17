@@ -33,7 +33,7 @@ public final class MLPToolkit extends JavaPlugin {
     @Override
     public void onLoad() {
         INSTANCE = this;
-        DEBUG_LOGGER = DebugLoggerFactory.create(this.getLogger(), "MLP", DebugLevel.INFO);
+        DEBUG_LOGGER = DebugLoggerFactory.create(this.getLogger(), "MLPToolkit", DebugLevel.INFO);
 
         CommandAPI.onLoad(new CommandAPIBukkitConfig(this)
                 .shouldHookPaperReload(true)
