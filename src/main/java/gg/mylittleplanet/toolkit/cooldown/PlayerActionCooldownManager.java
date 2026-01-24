@@ -94,13 +94,7 @@ public class PlayerActionCooldownManager {
      * @return true if the player is on cooldown, false otherwise.
      */
     public boolean handleActionCooldown(@NotNull Player player, @NotNull String action) {
-        final Map<String, Long> actions = this.playerActionTimestamps.get(player.getUniqueId());
-        if (actions == null) return false;
-
-        final Long cooldownEnd = actions.get(action);
-        if (cooldownEnd == null) return false;
-
-        if (System.currentTimeMillis() < cooldownEnd) {
+        if (this.isOnCooldown(player, action)) {
             if (cooldownMsg != null)
                 player.sendMessage(ColorUtils.color(cooldownMsg));
             if (cooldownSound != null)
@@ -109,5 +103,34 @@ public class PlayerActionCooldownManager {
         }
 
         return false;
+    }
+
+    /**
+     * Checks if the player is on cooldown for the specified action.
+     *
+     * @param player The player to check.
+     * @param action The action to check cooldown for.
+     * @return true if the player is on cooldown, false otherwise.
+     */
+    public boolean isOnCooldown(@NotNull Player player, @NotNull String action) {
+        return this.getRemainingCooldown(player, action) > 0;
+    }
+
+    /**
+     * Gets the remaining cooldown time for the specified action.
+     *
+     * @param player The player to check.
+     * @param action The action to check cooldown for.
+     * @return The remaining cooldown time in milliseconds, or 0 if not on cooldown.
+     */
+    public long getRemainingCooldown(@NotNull Player player, @NotNull String action) {
+        final Map<String, Long> actions = this.playerActionTimestamps.get(player.getUniqueId());
+        if (actions == null) return 0;
+
+        final Long cooldownEnd = actions.get(action);
+        if (cooldownEnd == null) return 0;
+
+        long remaining = cooldownEnd - System.currentTimeMillis();
+        return Math.max(remaining, 0);
     }
 }
