@@ -98,7 +98,7 @@ public abstract class StorageGUI implements Listener {
 
         if (!eventInv.equals(inv) && !eventInv.equals(playerInv)) return;
 
-        this.previousContents = inv.getContents().clone();
+        this.previousContents = this.clone(inv.getContents());
         this.updateQueue.add(System.currentTimeMillis());
     }
 
@@ -157,8 +157,14 @@ public abstract class StorageGUI implements Listener {
 //
 //        this.onContentChange(items);
 
-        this.previousContents = inv.getContents().clone();
+        this.previousContents = this.clone(inv.getContents());
         this.updateQueue.add(System.currentTimeMillis());
+    }
+
+    public ItemStack[] clone(ItemStack[] contents) {
+        return Arrays.stream(contents)
+                .map(content -> content == null ? null : content.clone())
+                .toArray(ItemStack[]::new);
     }
 
     public abstract void onContentChange(@Nullable ItemStack @NotNull [] newItems);
