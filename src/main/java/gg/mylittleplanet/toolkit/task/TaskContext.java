@@ -1,5 +1,6 @@
 package gg.mylittleplanet.toolkit.task;
 
+import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import lombok.Getter;
 import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
@@ -103,5 +104,15 @@ public class TaskContext {
      */
     public long getRunningDuration() {
         return System.currentTimeMillis() - startTime;
+    }
+
+    /**
+     * Gets the duration that this task has been running, converted to the specified time unit.
+     *
+     * @param timeUnit The time unit to convert the duration to
+     * @return The running duration in the specified time unit
+     */
+    public long getRunningDuration(@NotNull CustomTimeUnit timeUnit) {
+        return timeUnit.fromMillis(System.currentTimeMillis() - startTime);
     }
 }
