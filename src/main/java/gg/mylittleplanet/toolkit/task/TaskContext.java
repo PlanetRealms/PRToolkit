@@ -11,6 +11,7 @@ import org.jetbrains.annotations.Nullable;
  */
 @Getter
 public class TaskContext {
+    private final @NotNull TaskScheduler taskScheduler;
     private final @NotNull Task task;
     private final @NotNull BukkitTask bukkitTask;
     private final long startTime;
@@ -25,7 +26,10 @@ public class TaskContext {
      * @param task The task instance being executed
      * @param bukkitTask The Bukkit task instance being executed
      */
-    public TaskContext(final @NotNull Task task, final @NotNull BukkitTask bukkitTask) {
+    public TaskContext(final @NotNull TaskScheduler taskScheduler,
+                       final @NotNull Task task,
+                       final @NotNull BukkitTask bukkitTask) {
+        this.taskScheduler = taskScheduler;
         this.task = task;
         this.bukkitTask = bukkitTask;
         this.startTime = System.currentTimeMillis();
@@ -55,8 +59,7 @@ public class TaskContext {
      * If the task is already cancelled, this method has no effect.
      */
     public void cancelSilently() {
-        if (!this.isCancelled())
-            bukkitTask.cancel();
+        this.cancelInternal();
     }
 
     /**
@@ -67,7 +70,7 @@ public class TaskContext {
      */
     public void cancel(@Nullable Task.CompletionReason reason) {
         if (!this.isCancelled()) {
-            bukkitTask.cancel();
+            this.cancelInternal();
             if (reason != null)
                 task.onComplete(this, reason);
         }
@@ -81,6 +84,7 @@ public class TaskContext {
         if (!this.isCancelled()) {
             bukkitTask.cancel();
         }
+        taskScheduler.runningTasks.remove(this);
     }
 
     /**

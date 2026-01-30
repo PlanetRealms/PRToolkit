@@ -19,7 +19,7 @@ import java.util.Set;
  * Handles completion and cancellation conditions based on the task's configuration.</p>
  */
 public class TaskScheduler {
-    private final Set<TaskContext> runningTasks = new HashSet<>();
+    final Set<TaskContext> runningTasks = new HashSet<>();
 
     /**
      * Schedules the given {@link Task} according to its {@link TaskConfiguration}.
@@ -44,7 +44,6 @@ public class TaskScheduler {
             if (config.getContinueCondition() != null && !config.getContinueCondition().getAsBoolean()) {
                 context.cancelInternal();
                 task.onComplete(context, Task.CompletionReason.CONDITION_FALSE);
-                runningTasks.remove(context);
                 return;
             }
 
@@ -56,7 +55,6 @@ public class TaskScheduler {
             if (config.getInterval() == null && config.getDuration() == null && config.getRepetitions() == null) {
                 context.cancelInternal();
                 task.onComplete(context, Task.CompletionReason.COMPLETED);
-                runningTasks.remove(context);
                 return;
             }
 
@@ -67,7 +65,6 @@ public class TaskScheduler {
             if (repetitionsReached) {
                 context.cancelInternal();
                 task.onComplete(context, Task.CompletionReason.REPETITIONS_REACHED);
-                runningTasks.remove(context);
             }
         };
 
@@ -97,7 +94,7 @@ public class TaskScheduler {
         }
 
         // Create TaskContext immediately
-        final TaskContext context = new TaskContext(task, bukkitTask);
+        final TaskContext context = new TaskContext(this, task, bukkitTask);
         taskContext[0] = context;
 
         // Schedule duration-based completion if needed
@@ -106,7 +103,6 @@ public class TaskScheduler {
                 if (context.isCancelled()) return;
                 context.cancelInternal();
                 task.onComplete(context, Task.CompletionReason.DURATION_REACHED);
-                runningTasks.remove(context);
             }, timeUnit.toTicks(config.getDuration()));
         }
 
@@ -130,10 +126,11 @@ public class TaskScheduler {
      * Cancels all currently running tasks.
      */
     public void cancelAllTasks() {
-        for (TaskContext context : runningTasks) {
+        final var tasks = this.getRunningTasks();
+        this.runningTasks.clear();
+        for (TaskContext context : tasks) {
             context.cancelInternal();
             context.getTask().onComplete(context, Task.CompletionReason.CANCELLED);
         }
-        runningTasks.clear();
     }
 }

@@ -21,6 +21,14 @@ public interface Task {
         // Default empty implementation
     }
 
+    /**
+     * Called once when the task completes, is cancelled, or ends due to
+     * reaching its duration or repetition limits.
+     *
+     * @param context The execution context containing runtime information about the task
+     * @param reason  The reason for the task's completion
+     * @implNote Do note that the task is no longer in the runningTasks set when this method is called.
+     */
     default void onComplete(final @NotNull TaskContext context, final @NotNull CompletionReason reason) {
         // Default empty implementation
     }
