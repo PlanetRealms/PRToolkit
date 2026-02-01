@@ -41,7 +41,7 @@ public class TaskScheduler {
             if (context == null) return; // Safety check
 
             // Check continuation condition
-            if (config.getContinueCondition() != null && !config.getContinueCondition().getAsBoolean()) {
+            if (config.getContinueCondition() != null && !config.getContinueCondition().apply(context)) {
                 context.cancelInternal();
                 task.onComplete(context, Task.CompletionReason.CONDITION_FALSE);
                 return;

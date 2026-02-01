@@ -6,7 +6,7 @@ import lombok.Value;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 
 /**
  * Configuration class for defining task execution parameters.
@@ -49,10 +49,10 @@ public class TaskConfiguration {
 
     /**
      * A condition that determines whether the task should continue executing.
-     * The task will stop when this supplier returns false.
-     * Null indicates no condition check is needed.
+     * If the function returns false, the task will stop.
+     * The function receives the current {@link TaskContext} as input.
      */
-    @Nullable BooleanSupplier continueCondition;
+    @Nullable Function<@NotNull TaskContext, @NotNull Boolean> continueCondition;
 
     /**
      * The time unit used for interpreting time-based fields.
