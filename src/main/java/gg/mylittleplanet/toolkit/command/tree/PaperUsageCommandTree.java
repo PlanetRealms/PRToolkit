@@ -11,6 +11,7 @@ import gg.mylittleplanet.protocol.sound.MLPSound;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BiFunction;
@@ -20,6 +21,7 @@ public class PaperUsageCommandTree
         implements BukkitExecutable<PaperUsageCommandTree> {
 
     public static @Nullable MLPSound INCORRECT_USAGE_SOUND;
+    public static @NotNull String INCORRECT_USAGE_MSG = "<red>Incorrect command usage! Correct usage: <usage>";
 
     public PaperUsageCommandTree(String commandName) {
         super(commandName);
@@ -42,7 +44,7 @@ public class PaperUsageCommandTree
     @Override
     protected void sendUsageMessage(CommandSender sender, String usageString) {
         sender.sendMessage(ColorUtils.color(
-                incorrectUsageMsg,
+                INCORRECT_USAGE_MSG,
                 Placeholder.parsed("usage", usageString)
         ));
         if (sender instanceof Player player && INCORRECT_USAGE_SOUND != null) {
