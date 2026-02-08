@@ -11,3 +11,4 @@ depend:
   - WorldGuard
   - FastAsyncWorldEdit
   - Vault
+  - PlaceholderAPI

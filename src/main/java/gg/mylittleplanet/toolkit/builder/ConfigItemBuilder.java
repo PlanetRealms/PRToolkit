@@ -10,10 +10,12 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.SneakyThrows;
 import lombok.ToString;
+import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -39,7 +41,7 @@ public class ConfigItemBuilder implements Cloneable {
     private @Nullable String itemsAdder;
     private @Nullable String base64;
     private @NotNull TagResolver @NotNull [] tagResolvers;
-    private final @NotNull Multimap<@NotNull String, @NotNull String> listReplacements = HashMultimap.create();
+    private @NotNull Multimap<@NotNull String, @NotNull String> listReplacements = HashMultimap.create();
 
     public ConfigItemBuilder(@NotNull ConfigurationSection section) {
         this(section, new TagResolver[0]);
@@ -144,6 +146,14 @@ public class ConfigItemBuilder implements Cloneable {
         return this;
     }
 
+    public @NotNull ConfigItemBuilder parsePapiNow(@NotNull OfflinePlayer offlinePlayer) {
+        if (display != null)
+            display = PlaceholderAPI.setPlaceholders(offlinePlayer, display);
+        lore.replaceAll(line -> PlaceholderAPI.setPlaceholders(offlinePlayer, line));
+
+        return this;
+    }
+
     public @NotNull ConfigItemBuilder setMaterial(@NotNull String material) {
         this.material = material;
         return this;
@@ -209,6 +219,10 @@ public class ConfigItemBuilder implements Cloneable {
         clone.tagResolvers = this.tagResolvers.clone();
         clone.object = this.object != null ? this.object.deepCopy() : null;
         clone.section = this.section;
+        clone.itemsAdder = this.itemsAdder;
+        clone.listReplacements = HashMultimap.create(this.listReplacements);
+        clone.itemModel = this.itemModel;
+        clone.amount = this.amount;
         clone.initialize();
         return clone;
     }
