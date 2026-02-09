@@ -8,23 +8,26 @@ import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.protocol.MLPProtocol.INSTANCE;
 
-public interface RemoteRequestEventSubscriber<E extends RemoteRequestEvent<?>> extends EventSubscriber<E> {
+public interface RemoteRequestEventSubscriber<E extends RemoteEvent, R extends RemoteEvent> extends EventSubscriber<E, R> {
 
     @Override
-    default @NotNull CompletableFuture<Void> onEvent(@NotNull E e) {
+    default @NotNull CompletableFuture<R> onEvent(@NotNull E e) {
         INSTANCE.getDebugLogger().debug(
                 DebugSourceImpl.PROTOCOL_EVENTS,
                 String.format("Received remote request event: %s", e)
         );
 
         return this.onEventInternal(e)
-                .thenAccept(ignored ->
-                        INSTANCE.getDebugLogger().debug(
-                                DebugSourceImpl.PROTOCOL_EVENTS,
-                                String.format("Sending remote event response: %s", e.getResponse())
-                        )
+                .thenApply(passthrough -> {
+                            INSTANCE.getDebugLogger().debug(
+                                    DebugSourceImpl.PROTOCOL_EVENTS,
+                                    String.format("Sending remote event response: %s", passthrough)
+                            );
+
+                            return passthrough;
+                        }
                 );
     }
 
-    @NotNull CompletableFuture<Void> onEventInternal(@NotNull E event);
+    @NotNull CompletableFuture<R> onEventInternal(@NotNull E event);
 }
