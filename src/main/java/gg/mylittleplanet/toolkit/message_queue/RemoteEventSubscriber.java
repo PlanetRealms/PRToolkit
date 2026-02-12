@@ -5,20 +5,18 @@ import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.concurrent.CompletableFuture;
-
-public interface RemoteEventSubscriber<E, R> extends EventSubscriber<E, R> {
+public interface RemoteEventSubscriber<E> extends EventSubscriber<E, Void> {
 
     @NotNull DebugLogger getDebugLogger();
 
     @Override
-    default @NotNull CompletableFuture<R> onEvent(@NotNull E e) {
+    default @NotNull Void onEvent(@NotNull E e) {
         this.getDebugLogger().debug(
                 DebugSourceImpl.REMOTE_EVENTS,
                 String.format("Received remote event: %s", e)
         );
         this.onEventInternal(e);
-        return CompletableFuture.completedFuture(null);
+        return null;
     }
 
     void onEventInternal(@NotNull E event);

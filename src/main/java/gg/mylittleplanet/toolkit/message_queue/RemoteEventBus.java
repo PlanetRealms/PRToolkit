@@ -3,7 +3,7 @@ package gg.mylittleplanet.toolkit.message_queue;
 import com.google.gson.Gson;
 import com.rabbitmq.client.Channel;
 import gg.mylittleplanet.commons.logger.DebugLogger;
-import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
+import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.event.impl.rabbitmq.RabbitEventBus;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
@@ -12,7 +12,6 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 
 /**
@@ -30,10 +29,10 @@ public class RemoteEventBus extends RabbitEventBus<RemoteEvent> {
                           @NotNull String exchangeName,
                           @NotNull Gson gson,
                           @NotNull Channel channel,
+                          @NotNull EventBus<? super RemoteEvent> eventBus,
                           @NotNull EventRegistry<? super RemoteEvent> eventRegistry,
-                          @NotNull EventExceptionHandler exceptionHandler,
                           @NotNull String instanceId) {
-        super(exchangeName, gson, channel, instanceId, eventRegistry, exceptionHandler);
+        super(exchangeName, gson, channel, instanceId, eventBus, eventRegistry);
         this.plugin = plugin;
         this.taskScheduler = taskScheduler;
         this.debugLogger = debugLogger;
