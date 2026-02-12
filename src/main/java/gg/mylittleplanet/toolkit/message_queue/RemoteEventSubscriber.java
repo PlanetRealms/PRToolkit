@@ -10,7 +10,7 @@ public interface RemoteEventSubscriber<E> extends EventSubscriber<E, Void> {
     @NotNull DebugLogger getDebugLogger();
 
     @Override
-    default @NotNull Void onEvent(@NotNull E e) {
+    default Void onEvent(@NotNull E e) {
         this.getDebugLogger().debug(
                 DebugSourceImpl.REMOTE_EVENTS,
                 String.format("Received remote event: %s", e)
