@@ -10,7 +10,7 @@ import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.protocol.MLPProtocol.INSTANCE;
 
-public interface RemoteRequestEventSubscriber<E extends RPCEvent<?>> extends RPCEventSubscriber<E> {
+public interface RemoteRPCEventSubscriber<E extends RPCEvent<?>> extends RPCEventSubscriber<E> {
 
     @Override
     default @NotNull CompletableFuture<RPCResponse<?>> onEvent(@NotNull E e) {
