@@ -23,7 +23,7 @@ public interface RemoteRPCEventSubscriber<E extends RPCEvent<?>> extends RPCEven
                 .thenApply(passthrough -> {
                             INSTANCE.getDebugLogger().debug(
                                     DebugSourceImpl.PROTOCOL_EVENTS,
-                                    String.format("Sending remote event response: %s", passthrough)
+                                    String.format("Processed remote request event: %s, response: %s", e, passthrough)
                             );
 
                             return passthrough;
