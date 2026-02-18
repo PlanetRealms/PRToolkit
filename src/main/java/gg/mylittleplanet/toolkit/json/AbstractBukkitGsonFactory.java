@@ -7,6 +7,7 @@ import gg.mylittleplanet.commons.json.AbstractGsonFactory;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import gg.mylittleplanet.toolkit.json.adapter.*;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.Sign;
@@ -27,6 +28,7 @@ public abstract class AbstractBukkitGsonFactory extends AbstractGsonFactory {
                 .registerTypeAdapter(Location.class, new LocationAdapter(false, false))
                 .registerTypeHierarchyAdapter(Sign.class, new SignAdapter())
                 .registerTypeAdapter(ProtectedRegion.class, new WGRegionAdapter())
-                .registerTypeHierarchyAdapter(World.class, new WorldAdapter());
+                .registerTypeHierarchyAdapter(World.class, new WorldAdapter())
+                .registerTypeAdapter(NamespacedKey.class, new NamespacedKeyAdapter());
     }
 }
