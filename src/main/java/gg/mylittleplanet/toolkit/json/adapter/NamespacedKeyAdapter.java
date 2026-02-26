@@ -14,6 +14,6 @@ public class NamespacedKeyAdapter implements JsonSerializer<NamespacedKey>, Json
 
     @Override
     public NamespacedKey deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) {
-        return NamespacedKey.fromString(jsonElement.getAsString());
+        return NamespacedKey.fromString(jsonElement.getAsString().toLowerCase());
     }
 }
