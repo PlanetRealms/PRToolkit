@@ -17,6 +17,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
@@ -40,6 +41,7 @@ public class ConfigItemBuilder implements Cloneable {
     private @Nullable String itemModel;
     private @Nullable String itemsAdder;
     private @Nullable String base64;
+    private @NotNull List<@NotNull ItemFlag> flags = new ArrayList<>();
     private @NotNull TagResolver @NotNull [] tagResolvers;
     private @NotNull Multimap<@NotNull String, @NotNull String> listReplacements = HashMultimap.create();
 
@@ -76,6 +78,10 @@ public class ConfigItemBuilder implements Cloneable {
             itemsAdder = section.getString("itemsAdder");
             base64 = section.getString("base64");
             glowing = section.getBoolean("glowing");
+            flags = section.getStringList("flags").stream()
+                    .map(String::toUpperCase)
+                    .map(ItemFlag::valueOf)
+                    .toList();
         } else if (object != null) {
             material = JSONUtils.getStringOrDefault(object, "material", null);
             display = JSONUtils.getStringOrDefault(object, "display", null);
@@ -86,6 +92,10 @@ public class ConfigItemBuilder implements Cloneable {
             itemsAdder = JSONUtils.getStringOrDefault(object, "itemsAdder", null);
             base64 = JSONUtils.getStringOrDefault(object, "base64", null);
             glowing = JSONUtils.getBooleanOrDefault(object, "glowing", false);
+            flags = JSONUtils.jsonArrayToList(object.getAsJsonArray("flags")).stream()
+                    .map(String::toUpperCase)
+                    .map(ItemFlag::valueOf)
+                    .toList();
         }
     }
 
@@ -121,6 +131,8 @@ public class ConfigItemBuilder implements Cloneable {
             NamespacedKey key = new NamespacedKey(split[0], split[1]);
             builder.itemModel(key);
         }
+
+        builder.hideFlag(flags.toArray(ItemFlag[]::new));
 
         return builder;
     }
@@ -220,6 +232,7 @@ public class ConfigItemBuilder implements Cloneable {
         clone.object = this.object != null ? this.object.deepCopy() : null;
         clone.section = this.section;
         clone.itemsAdder = this.itemsAdder;
+        clone.flags = new ArrayList<>(this.flags);
         clone.listReplacements = HashMultimap.create(this.listReplacements);
         clone.itemModel = this.itemModel;
         clone.amount = this.amount;
