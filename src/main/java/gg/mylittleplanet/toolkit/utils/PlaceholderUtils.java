@@ -10,6 +10,12 @@ import java.util.ListIterator;
 @UtilityClass
 public class PlaceholderUtils {
 
+    /**
+     * Iterate over a list of strings, and replaces the placeholder with multiple entries.
+     * @param sourceList List to modify
+     * @param placeholder Placeholder to replace
+     * @param replacementCollection Collection to put in its place
+     */
     public static void replace(@NotNull List<@NotNull String> sourceList,
                                @NotNull String placeholder,
                                @NotNull Collection<@NotNull String> replacementCollection) {
