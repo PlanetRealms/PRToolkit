@@ -5,30 +5,21 @@ import com.github.stefvanschie.inventoryframework.pane.OutlinePane;
 import com.github.stefvanschie.inventoryframework.pane.PaginatedPane;
 import com.github.stefvanschie.inventoryframework.pane.util.Mask;
 import com.github.stefvanschie.inventoryframework.pane.util.Slot;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.function.Function;
 
 public class PaginatedMaskPane extends PaginatedPane {
-    public PaginatedMaskPane(@NotNull Slot slot, int length, int height, @NotNull Priority priority) {
-        super(slot, length, height, priority);
-    }
 
-    public PaginatedMaskPane(int x, int y, int length, int height, @NotNull Priority priority) {
-        super(x, y, length, height, priority);
-    }
-
-    public PaginatedMaskPane(int x, int y, int length, int height) {
-        super(x, y, length, height);
+    public PaginatedMaskPane(int length, int height, @NotNull Priority priority) {
+        super(length, height, priority);
     }
 
     public PaginatedMaskPane(int length, int height) {
         super(length, height);
-    }
-
-    public PaginatedMaskPane(@NotNull Slot slot, int length, int height) {
-        super(slot, length, height);
     }
 
     /**
@@ -39,7 +30,7 @@ public class PaginatedMaskPane extends PaginatedPane {
      * @param items The list to populate the pane with
      * @since 0.10.8
      */
-    public void populateWithItemStacks(@NotNull List<@NotNull ItemStack> items, @NotNull Mask mask) {
+    public void populateWithItemStacks(@NotNull List<@NotNull ItemStack> items, @NotNull Mask mask, @NotNull Function<@NotNull ItemStack, ? extends @NotNull GuiItem> guiItemFunction) {
         //Don't do anything if the list is empty
         if (items.isEmpty()) return;
 
@@ -47,7 +38,7 @@ public class PaginatedMaskPane extends PaginatedPane {
         final int pagesNeeded = (int) Math.max(Math.ceil(items.size() / (double) itemsPerPage), 1);
 
         for (int i = 0; i < pagesNeeded; i++) {
-            final OutlinePane page = new OutlinePane(0, 0, this.length, this.height);
+            final OutlinePane page = new OutlinePane(this.length, this.height);
             page.applyMask(mask);
 
             for (int j = 0; j < itemsPerPage; j++) {
@@ -56,10 +47,10 @@ public class PaginatedMaskPane extends PaginatedPane {
 
                 if (index >= items.size()) break;
 
-                page.addItem(new GuiItem(items.get(index)));
+                page.addItem(guiItemFunction.apply(items.get(index)));
             }
 
-            this.addPane(i, page);
+            this.addPane(i, Slot.fromIndex(0), page);
         }
     }
 
@@ -71,7 +62,7 @@ public class PaginatedMaskPane extends PaginatedPane {
      * @param items The list to populate the pane with
      * @since 0.10.8
      */
-    public void populateWithGuiItems(@NotNull List<@NotNull GuiItem> items, @NotNull Mask mask) {
+    public void populateWithGuiItems(@NotNull List<? extends @NotNull GuiItem> items, @NotNull Mask mask) {
         //Don't do anything if the list is empty
         if (items.isEmpty()) return;
 
@@ -79,7 +70,7 @@ public class PaginatedMaskPane extends PaginatedPane {
         final int pagesNeeded = (int) Math.max(Math.ceil(items.size() / (double) itemsPerPage), 1);
 
         for (int i = 0; i < pagesNeeded; i++) {
-            final OutlinePane page = new OutlinePane(0, 0, this.length, this.height);
+            final OutlinePane page = new OutlinePane(this.length, this.height);
             page.applyMask(mask);
 
             for (int j = 0; j < itemsPerPage; j++) {
@@ -91,7 +82,7 @@ public class PaginatedMaskPane extends PaginatedPane {
                 page.addItem(items.get(index));
             }
 
-            this.addPane(i, page);
+            this.addPane(i, Slot.fromIndex(0), page);
         }
     }
 

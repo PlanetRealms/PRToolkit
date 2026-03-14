@@ -4,7 +4,9 @@ import com.github.stefvanschie.inventoryframework.adventuresupport.TextHolder;
 import com.github.stefvanschie.inventoryframework.gui.GuiItem;
 import com.github.stefvanschie.inventoryframework.gui.type.AnvilGui;
 import com.github.stefvanschie.inventoryframework.pane.StaticPane;
+import com.github.stefvanschie.inventoryframework.pane.util.Slot;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
@@ -15,8 +17,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class TextInputGUI extends AnvilGui {
-    protected final StaticPane inputPane = new StaticPane(0, 0, 1, 1);
-    protected final StaticPane outputPane = new StaticPane(0, 0, 1, 1);
+    protected final StaticPane inputPane = new StaticPane(1, 1);
+    protected final StaticPane outputPane = new StaticPane(1, 1);
 
     @Getter
     protected final @NotNull Player player;
@@ -35,8 +37,8 @@ public abstract class TextInputGUI extends AnvilGui {
     }
 
     private void initialize() {
-        this.getFirstItemComponent().addPane(this.inputPane);
-        this.getResultComponent().addPane(this.outputPane);
+        this.getFirstItemComponent().addPane(Slot.fromIndex(0), this.inputPane);
+        this.getResultComponent().addPane(Slot.fromIndex(0), this.outputPane);
 
         this.inputPane.addItem(this.getInputButton(), 0, 0);
         this.setOnNameInputChanged(this::handleTextChange);
@@ -44,11 +46,11 @@ public abstract class TextInputGUI extends AnvilGui {
 
     private GuiItem getInputButton() {
         if (inputItem == null) {
-            return new GuiItem(new ItemBuilder(Material.NAME_TAG)
+            return new GuiButton(new ItemBuilder(Material.NAME_TAG)
                     .displayName(Component.empty())
                     .build(), event -> event.setCancelled(true)
             );
-        } else return new GuiItem(inputItem, event -> event.setCancelled(true));
+        } else return new GuiButton(inputItem, event -> event.setCancelled(true));
     }
 
     private GuiItem getOutputButton(Component text) {
@@ -57,9 +59,9 @@ public abstract class TextInputGUI extends AnvilGui {
                     .displayName(text)
                     .build();
             this.outputItem = newOutputItem;
-            return new GuiItem(newOutputItem, event -> event.setCancelled(true)
+            return new GuiButton(newOutputItem, event -> event.setCancelled(true)
             );
-        } else return new GuiItem(
+        } else return new GuiButton(
                 new ItemBuilder(outputItem)
                         .displayName(text)
                         .build(),

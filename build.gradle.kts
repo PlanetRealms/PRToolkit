@@ -2,7 +2,7 @@ plugins {
     `java-library`
     `maven-publish`
     id("io.freefair.lombok") version "8.14"
-    id("io.papermc.paperweight.userdev") version "2.0.0-beta.17"
+    id("io.papermc.paperweight.userdev") version "2.0.0-beta.19"
     id("com.gradleup.shadow") version "9.1.0"
 }
 
@@ -27,7 +27,7 @@ dependencies {
     implementation("gg.mylittleplanet:MLPProtocol:0.1-SNAPSHOT:all")
     implementation("org.jetbrains:annotations:26.0.2")
     implementation("dev.jorel:commandapi-bukkit-shade-mojang-mapped:10.1.0")
-    implementation("com.github.stefvanschie.inventoryframework:IF:0.11.1")
+    implementation("com.github.stefvanschie.inventoryframework:IF:0.12.0-SNAPSHOT")
     implementation("com.jeff-media:MorePersistentDataTypes:2.4.0")
     implementation("com.jeff-media:custom-block-data:2.2.3")
     implementation("de.rapha149.signgui:signgui:2.5.4")

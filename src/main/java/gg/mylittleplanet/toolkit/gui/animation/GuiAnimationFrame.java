@@ -4,6 +4,7 @@ import com.github.stefvanschie.inventoryframework.gui.GuiItem;
 import com.github.stefvanschie.inventoryframework.pane.PatternPane;
 import com.github.stefvanschie.inventoryframework.pane.util.Pattern;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -62,11 +63,11 @@ public class GuiAnimationFrame {
      */
     public @NotNull PatternPane getPane(@Nullable Map<@NotNull Character, @NotNull GuiItem> customItemBinding) {
         final Pattern pattern = new Pattern(layout.split("\n"));
-        PatternPane pane = new PatternPane(0, 0, length, height, pattern);
+        PatternPane pane = new PatternPane(length, height, pattern);
         if (customItemBinding != null)
             customItemBinding.forEach(pane::bindItem);
         for (Character key : items.keySet())
-            pane.bindItem(key, new GuiItem(items.get(key).build()));
+            pane.bindItem(key, new GuiButton(items.get(key).build()));
         return pane;
     }
 
