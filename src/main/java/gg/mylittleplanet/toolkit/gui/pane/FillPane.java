@@ -12,8 +12,8 @@ import org.jetbrains.annotations.NotNull;
  */
 public class FillPane extends StaticPane {
 
-    public FillPane(int x, int y, int length, int height, @NotNull Material material) {
-        super(x, y, length, height, Priority.LOWEST);
+    public FillPane(int length, int height, @NotNull Material material) {
+        super(length, height, Priority.LOWEST);
         this.fillWith(new ItemBuilder(material)
                         .displayName(Component.empty())
                         .hideFlags()
@@ -21,8 +21,8 @@ public class FillPane extends StaticPane {
                 event -> event.setCancelled(true));
     }
 
-    public FillPane(int x, int y, int length, int height, @NotNull ItemStack item) {
-        super(x, y, length, height, Priority.LOWEST);
+    public FillPane(int length, int height, @NotNull ItemStack item) {
+        super(length, height, Priority.LOWEST);
         this.fillWith(item, event -> event.setCancelled(true));
     }
 }

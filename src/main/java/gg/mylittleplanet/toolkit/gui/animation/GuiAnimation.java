@@ -3,6 +3,7 @@ package gg.mylittleplanet.toolkit.gui.animation;
 import com.github.stefvanschie.inventoryframework.gui.GuiItem;
 import com.github.stefvanschie.inventoryframework.pane.PaginatedPane;
 import com.github.stefvanschie.inventoryframework.pane.Pane;
+import com.github.stefvanschie.inventoryframework.pane.util.Slot;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -34,9 +35,9 @@ public record GuiAnimation(long intervals,
         final int length = firstFramePane.getLength();
         final int height = firstFramePane.getHeight();
 
-        final PaginatedPane paginatedPane = new PaginatedPane(0, 0, length, height);
+        final PaginatedPane paginatedPane = new PaginatedPane(length, height);
         for (String frameId : this.display)
-            paginatedPane.addPage(frames.get(frameId).getPane(customItemBinding));
+            paginatedPane.addPage(Slot.fromIndex(0), frames.get(frameId).getPane(customItemBinding));
         return paginatedPane;
     }
 
