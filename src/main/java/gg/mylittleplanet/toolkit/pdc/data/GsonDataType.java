@@ -8,8 +8,8 @@ import org.jetbrains.annotations.NotNull;
 
 @RequiredArgsConstructor
 public class GsonDataType<T> implements PersistentDataType<String, T> {
-    private final Class<T> complexType;
     private final Gson gson;
+    private final Class<T> complexType;
 
     @Override
     public @NotNull Class<String> getPrimitiveType() {
