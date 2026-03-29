@@ -48,7 +48,7 @@ public final class MLPToolkit extends JavaPlugin {
         this.saveDefaultConfig();
         final FileConfiguration config = this.getConfig();
         this.serverId = config.getString("server-id");
-        this.serverType = ProtocolServerType.valueOf(config.getString("server-type"));
+        this.serverType = ProtocolServerType.valueOf(config.getString("server-type").toUpperCase());
 
         COMMONS = MLPCommons.init(new MLPCommons(
                 runnable -> taskScheduler.schedule(Tasks.async(this, ctx -> runnable.run()))
