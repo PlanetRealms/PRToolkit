@@ -39,6 +39,7 @@ dependencies {
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.13")
     compileOnly("me.clip:placeholderapi:2.11.6")
     compileOnly("dev.lone:api-itemsadder:4.0.10")
+    compileOnly("net.luckperms:api:5.4")
 }
 
 group = "gg.mylittleplanet"
