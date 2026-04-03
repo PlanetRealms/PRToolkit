@@ -18,7 +18,6 @@ import org.bukkit.event.world.StructureGrowEvent;
 
 import java.util.List;
 
-// FIXME don't we need to listen to BlockIgniteEvent too?
 public class BlockModifyListener implements Listener {
 
     /**
@@ -34,6 +33,13 @@ public class BlockModifyListener implements Listener {
     private void onEntityChangeBlock(EntityChangeBlockEvent event) {
         final Block block = event.getBlock();
         if (event.getTo() != block.getType() && !this.fire(block))
+            event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    private void onIgnite(BlockIgniteEvent event) {
+        final Block block = event.getBlock();
+        if (!this.fire(block))
             event.setCancelled(true);
     }
 
