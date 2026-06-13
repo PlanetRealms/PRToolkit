@@ -1,1 +1,1 @@
-rootProject.name = "MLPToolkit"
+rootProject.name = "PRToolkit"

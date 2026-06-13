@@ -24,7 +24,7 @@ java {
 
 dependencies {
     paperweight.paperDevBundle("1.21.4-R0.1-SNAPSHOT")
-    implementation("gg.mylittleplanet:MLPProtocol:0.1-SNAPSHOT:all")
+    implementation("com.planetrealms:PRProtocol:0.1-SNAPSHOT:all")
     implementation("org.jetbrains:annotations:26.0.2")
     implementation("dev.jorel:commandapi-bukkit-shade-mojang-mapped:10.1.0")
     implementation("com.github.stefvanschie.inventoryframework:IF:0.12.0-SNAPSHOT")
@@ -42,7 +42,7 @@ dependencies {
     compileOnly("net.luckperms:api:5.4")
 }
 
-group = "gg.mylittleplanet"
+group = "com.planetrealms"
 version = "0.3-SNAPSHOT"
 description = "toolkit"
 java.sourceCompatibility = JavaVersion.VERSION_21
@@ -60,12 +60,12 @@ publishing {
 
 tasks {
     shadowJar {
-        relocate("com.jeff_media.morepersistentdatatypes", "gg.mylittleplanet.morepersistentdatatypes")
-        relocate("dev.jorel.commandapi", "gg.mylittleplanet.commandapi")
-        relocate("com.github.stefvanschie.inventoryframework", "gg.mylittleplanet.IF")
-        relocate("com.jeff_media.customblockdata", "gg.mylittleplanet.customblockdata")
-        relocate("de.rapha149.signgui", "gg.mylittleplanet.signgui")
-        relocate("fr.skytasul.glowingentities", "gg.mylittleplanet.glowingentities")
+        relocate("com.jeff_media.morepersistentdatatypes", "com.planetrealms.morepersistentdatatypes")
+        relocate("dev.jorel.commandapi", "com.planetrealms.commandapi")
+        relocate("com.github.stefvanschie.inventoryframework", "com.planetrealms.IF")
+        relocate("com.jeff_media.customblockdata", "com.planetrealms.customblockdata")
+        relocate("de.rapha149.signgui", "com.planetrealms.signgui")
+        relocate("fr.skytasul.glowingentities", "com.planetrealms.glowingentities")
     }
 
     assemble {

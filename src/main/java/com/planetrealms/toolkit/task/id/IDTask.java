@@ -1,0 +1,45 @@
+package com.planetrealms.toolkit.task.id;
+
+import com.planetrealms.toolkit.task.Task;
+import com.planetrealms.toolkit.task.TaskConfiguration;
+import com.planetrealms.toolkit.task.TaskContext;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
+
+/**
+ * A wrapper task that associates a task with a unique ID.
+ * When the task completes, it removes itself from the PlanetTaskScheduler's tracking map.
+ */
+@RequiredArgsConstructor
+class IDTask implements Task {
+    private final IDTaskScheduler idTaskScheduler;
+    private final String taskId;
+    private final Task task;
+
+    @Override
+    public void execute(@NotNull TaskContext taskContext) {
+        task.execute(taskContext);
+    }
+
+    @Override
+    public @NotNull JavaPlugin getPlugin() {
+        return task.getPlugin();
+    }
+
+    @Override
+    public @NotNull TaskConfiguration getConfiguration() {
+        return task.getConfiguration();
+    }
+
+    @Override
+    public void onStart(@NotNull TaskContext context) {
+        task.onStart(context);
+    }
+
+    @Override
+    public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
+        task.onComplete(context, reason);
+        idTaskScheduler.removeIdTask(taskId);
+    }
+}

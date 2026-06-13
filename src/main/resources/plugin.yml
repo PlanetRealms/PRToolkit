@@ -1,6 +1,6 @@
-name: MLPToolkit
+name: PRToolkit
 version: '${version}'
-main: gg.mylittleplanet.toolkit.MLPToolkit
+main: com.planetrealms.toolkit.PRToolkit
 api-version: '1.21'
 authors:
   - Wega
