@@ -13,6 +13,7 @@ import com.planetrealms.toolkit.logger.DebugLoggerFactory;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.EnchantmentUtils;
+import dev.jorel.commandapi.CommandAPIPaperConfig;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -35,9 +36,7 @@ public final class PRToolkit extends JavaPlugin {
         INSTANCE = this;
         DEBUG_LOGGER = DebugLoggerFactory.create(this.getLogger(), "PRToolkit", DebugLevel.INFO);
 
-        CommandAPI.onLoad(new CommandAPIBukkitConfig(this)
-                .shouldHookPaperReload(true)
-        );
+        CommandAPI.onLoad(new CommandAPIPaperConfig(this));
         EnchantmentUtils.initEnchantmentDisplayNames();
     }
 
