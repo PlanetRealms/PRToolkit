@@ -1,7 +1,6 @@
 package com.planetrealms.toolkit;
 
 import dev.jorel.commandapi.CommandAPI;
-import dev.jorel.commandapi.CommandAPIBukkitConfig;
 import com.planetrealms.commons.PRCommons;
 import com.planetrealms.commons.logger.DebugLevel;
 import com.planetrealms.commons.logger.DebugLogger;
@@ -34,7 +33,7 @@ public final class PRToolkit extends JavaPlugin {
     @Override
     public void onLoad() {
         INSTANCE = this;
-        DEBUG_LOGGER = DebugLoggerFactory.create(this.getLogger(), "PRToolkit", DebugLevel.INFO);
+        DEBUG_LOGGER = DebugLoggerFactory.create(this.getLogger(), this, DebugLevel.INFO);
 
         CommandAPI.onLoad(new CommandAPIPaperConfig(this));
         EnchantmentUtils.initEnchantmentDisplayNames();
