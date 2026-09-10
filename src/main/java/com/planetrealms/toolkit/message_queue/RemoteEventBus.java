@@ -6,7 +6,7 @@ import com.planetrealms.commons.logger.DebugLogger;
 import com.planetrealms.event.bus.EventBus;
 import com.planetrealms.event.impl.rabbitmq.RabbitEventBus;
 import com.planetrealms.event.registry.EventRegistry;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
