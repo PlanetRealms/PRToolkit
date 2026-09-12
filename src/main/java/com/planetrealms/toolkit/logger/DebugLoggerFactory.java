@@ -2,7 +2,9 @@ package com.planetrealms.toolkit.logger;
 
 import com.planetrealms.commons.logger.DebugLevel;
 import com.planetrealms.commons.logger.LogSink;
+import com.planetrealms.protocol.logging.AudienceDebugLogger;
 import lombok.experimental.UtilityClass;
+import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
@@ -26,10 +28,10 @@ public final class DebugLoggerFactory {
         };
     }
     
-    public static @NotNull BukkitDebugLogger create(@NotNull Logger julLogger,
+    public static @NotNull AudienceDebugLogger create(@NotNull Logger julLogger,
                                               @NotNull JavaPlugin javaPlugin,
                                               @NotNull DebugLevel minLevel) {
-        final BukkitDebugLogger logger = new BukkitDebugLogger(createSink(julLogger), javaPlugin);
+        final AudienceDebugLogger logger = new AudienceDebugLogger(createSink(julLogger), javaPlugin.getName(), Bukkit::getPlayer);
         logger.setMinLevel(minLevel);
         return logger;
     }
