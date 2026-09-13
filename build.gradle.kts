@@ -31,7 +31,7 @@ dependencies {
     implementation("com.planetrealms:PRProtocol-all:0.1-SNAPSHOT")
     implementation("org.jetbrains:annotations:26.1.0")
     implementation("dev.jorel:commandapi-paper-shade:11.2.0")
-    implementation("com.github.stefvanschie.inventoryframework:IF:0.12.1-SNAPSHOT")
+    implementation("com.github.stefvanschie.inventoryframework:IF:0.12.0-SNAPSHOT")
     implementation("com.jeff-media:MorePersistentDataTypes:2.4.0")
     implementation("com.jeff-media:custom-block-data:2.2.5")
     // Taken from a fork https://github.com/MrKammounYT/SignGUI
