@@ -12,7 +12,6 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,10 +24,10 @@ public abstract class TextInputGUI extends AnvilGui {
 
     private long lastUpdateTime = 0;
     private static final long UPDATE_INTERVAL_MS = 250; // ms // a low ms value causes issues
-    private final @Nullable ItemStack inputItem;
-    private @Nullable ItemStack outputItem;
+    private final @Nullable ItemBuilder inputItem;
+    private @Nullable ItemBuilder outputItem;
 
-    protected TextInputGUI(@NotNull TextHolder title, @NotNull Player player, @Nullable ItemStack inputItem, @Nullable ItemStack outputItem) {
+    protected TextInputGUI(@NotNull TextHolder title, @NotNull Player player, @Nullable ItemBuilder inputItem, @Nullable ItemBuilder outputItem) {
         super(title);
         this.player = player;
         this.inputItem = inputItem;
@@ -46,25 +45,25 @@ public abstract class TextInputGUI extends AnvilGui {
 
     private GuiItem getInputButton() {
         if (inputItem == null) {
-            return new GuiButton(new ItemBuilder(Material.NAME_TAG)
-                    .displayName(Component.empty())
-                    .build(), event -> event.setCancelled(true)
+            return GuiButton.of(
+                    new ItemBuilder(Material.NAME_TAG)
+                            .displayName(Component.empty()),
+                    event -> event.setCancelled(true)
             );
-        } else return new GuiButton(inputItem, event -> event.setCancelled(true));
+        } else return GuiButton.of(inputItem, event -> event.setCancelled(true));
     }
 
     private GuiItem getOutputButton(Component text) {
         if (outputItem == null) {
-            final ItemStack newOutputItem = new ItemBuilder(Material.NAME_TAG)
-                    .displayName(text)
-                    .build();
-            this.outputItem = newOutputItem;
-            return new GuiButton(newOutputItem, event -> event.setCancelled(true)
+            this.outputItem = new ItemBuilder(Material.NAME_TAG)
+                    .displayName(text);
+            return GuiButton.of(
+                    this.outputItem,
+                    event -> event.setCancelled(true)
             );
-        } else return new GuiButton(
+        } else return GuiButton.of(
                 new ItemBuilder(outputItem)
-                        .displayName(text)
-                        .build(),
+                        .displayName(text),
                 this::handleConfirm
         );
     }
