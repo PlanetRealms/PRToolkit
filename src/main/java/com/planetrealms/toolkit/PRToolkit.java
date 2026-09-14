@@ -7,14 +7,12 @@ import com.planetrealms.commons.logger.DebugLogger;
 import com.planetrealms.protocol.PRProtocol;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.toolkit.actionbar.ActionBarManager;
-import com.planetrealms.toolkit.block.listener.BlockModifyListener;
 import com.planetrealms.toolkit.logger.DebugLoggerFactory;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import com.planetrealms.toolkit.utils.EnchantmentUtils;
 import dev.jorel.commandapi.CommandAPIPaperConfig;
 import lombok.Getter;
-import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -53,7 +51,6 @@ public final class PRToolkit extends JavaPlugin {
         ));
         PROTOCOL = PRProtocol.init(new PRProtocol(DEBUG_LOGGER, serverId, serverType));
 
-        Bukkit.getPluginManager().registerEvents(new BlockModifyListener(), this);
         this.actionBarManager = new ActionBarManager(this);
     }
 
