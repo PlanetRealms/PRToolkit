@@ -27,6 +27,10 @@ java {
 }
 
 dependencies {
+    // FIXME REMOVE ONCE PAPER FIXES THEIR SHIT
+    // Source: https://mvnrepository.com/artifact/net.kyori/adventure-text-serializer-ansi
+    implementation("net.kyori:adventure-text-serializer-ansi:4.26.1")
+    
     paperweight.paperDevBundle("1.21.11-R0.1-SNAPSHOT")
     implementation("com.planetrealms:PRProtocol-all:0.1-SNAPSHOT")
     implementation("org.jetbrains:annotations:26.1.0")
