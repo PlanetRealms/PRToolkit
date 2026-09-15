@@ -27,8 +27,12 @@ java {
 }
 
 dependencies {
+    // FIXME REMOVE ONCE PAPER FIXES THEIR SHIT
+    // Source: https://mvnrepository.com/artifact/net.kyori/adventure-text-serializer-ansi
+    implementation("net.kyori:adventure-text-serializer-ansi:4.26.1")
+    
     paperweight.paperDevBundle("1.21.11-R0.1-SNAPSHOT")
-    implementation("com.planetrealms:PRProtocol-shadow:0.1-SNAPSHOT")
+    implementation("com.planetrealms:PRProtocol-all:0.1-SNAPSHOT")
     implementation("org.jetbrains:annotations:26.1.0")
     implementation("dev.jorel:commandapi-paper-shade:11.2.0")
     implementation("com.github.stefvanschie.inventoryframework:IF:0.12.0-SNAPSHOT")
@@ -57,7 +61,7 @@ publishing {
             from(components["shadow"])
             groupId = group.toString()
             // Doing this to fix my local issue where IDE doesn't resolve it correctly in other projects
-            artifactId = rootProject.name + "-shadow"
+            artifactId = rootProject.name + "-all"
             version = version.toString()
         }
     }
@@ -68,7 +72,7 @@ tasks {
         enabled = false
     }
     shadowJar {
-        archiveClassifier.set("")
+        archiveClassifier.set("all")
         relocate("com.jeff_media.morepersistentdatatypes", "com.planetrealms.morepersistentdatatypes")
         relocate("dev.jorel.commandapi", "com.planetrealms.commandapi")
         relocate("com.github.stefvanschie.inventoryframework", "com.planetrealms.IF")

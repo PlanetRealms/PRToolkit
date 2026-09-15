@@ -2,7 +2,7 @@ package com.planetrealms.toolkit.message_queue;
 
 import com.planetrealms.commons.logger.DebugLogger;
 import com.planetrealms.event.EventSubscriber;
-import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import org.jetbrains.annotations.NotNull;
 
 public interface RemoteEventSubscriber<E> extends EventSubscriber<E, Void> {

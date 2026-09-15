@@ -11,6 +11,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.Skull;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.profile.PlayerTextures;
 import org.jetbrains.annotations.NotNull;
@@ -34,6 +35,7 @@ import java.util.UUID;
 public class SkullCreator {
 
     private static boolean warningPosted = false;
+
     private SkullCreator() {
     }
 
@@ -123,11 +125,21 @@ public class SkullCreator {
         notNull(item, "item");
         notNull(id, "id");
 
-        SkullMeta meta = (SkullMeta) item.getItemMeta();
-        meta.setOwningPlayer(Bukkit.getOfflinePlayer(id));
+        final ItemMeta meta = item.getItemMeta();
+        metaWithUuid(meta, id);
         item.setItemMeta(meta);
 
         return item;
+    }
+
+    public static void metaWithUuid(ItemMeta meta, UUID id) {
+        notNull(meta, "meta");
+        notNull(id, "id");
+
+        if (!(meta instanceof SkullMeta skullMeta))
+            throw new IllegalArgumentException("meta must be a SkullMeta!");
+
+        skullMeta.setOwningPlayer(Bukkit.getOfflinePlayer(id));
     }
 
     /**

@@ -23,7 +23,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * A simple builder to create ItemStack with a fluent API
+ * A simple builder to create ItemStack with a fluent API.
+ * ItemMeta is mutated throughout and applied once in build().
  */
 @ToString
 @EqualsAndHashCode
@@ -63,11 +64,11 @@ public class ItemBuilder {
      */
     public ItemBuilder(ItemStack itemStack) {
         this.itemStack = new ItemStack(itemStack);
-        material = itemStack.getType();
-        amount = itemStack.getAmount();
-        enchantments.putAll(itemStack.getEnchantments());
-        meta = itemStack.getItemMeta();
-        damageable = (Damageable) meta;
+        this.material = itemStack.getType();
+        this.amount = itemStack.getAmount();
+        this.enchantments.putAll(itemStack.getEnchantments());
+        this.meta = itemStack.getItemMeta();
+        this.damageable = (Damageable) meta;
 
         if (itemStack.hasItemMeta()) {
             if (meta.hasDisplayName()) {
@@ -88,13 +89,13 @@ public class ItemBuilder {
      * @param amount   The amount of item
      */
     public ItemBuilder(Material material, int amount) {
-        itemStack = new ItemStack(material, amount);
-        meta = itemStack.getItemMeta();
-        damageable = (Damageable) meta;
+        this.itemStack = new ItemStack(material, amount);
+        this.meta = itemStack.getItemMeta();
+        this.damageable = (Damageable) meta;
         this.material = material;
         this.amount = amount;
-        durability = material.getMaxDurability();
-        unbreakable = false;
+        this.durability = material.getMaxDurability();
+        this.unbreakable = false;
     }
 
     /**
@@ -112,21 +113,21 @@ public class ItemBuilder {
      * @param builder The ItemBuilder to copy from
      */
     public ItemBuilder(@NotNull ItemBuilder builder) {
-        itemStack = new ItemStack(builder.itemStack);
-        meta = itemStack.getItemMeta();
-        damageable = (Damageable) meta;
-        material = builder.material;
-        displayName = builder.displayName;
-        amount = builder.amount;
-        durability = builder.durability;
-        unbreakable = builder.unbreakable;
-        lore.addAll(builder.lore);
-        flags.addAll(builder.flags);
-        enchantments.putAll(builder.enchantments);
-        attributes.putAll(builder.attributes);
-        glowing = builder.glowing;
-        save = builder.save;
-        itemStack.setItemMeta(meta);
+        this.itemStack = new ItemStack(builder.itemStack);
+        this.meta = itemStack.getItemMeta();
+        this.damageable = (Damageable) meta;
+        this.material = builder.material;
+        this.displayName = builder.displayName;
+        this.amount = builder.amount;
+        this.durability = builder.durability;
+        this.unbreakable = builder.unbreakable;
+        this.lore.addAll(builder.lore);
+        this.flags.addAll(builder.flags);
+        this.enchantments.putAll(builder.enchantments);
+        this.attributes.putAll(builder.attributes);
+        this.glowing = builder.glowing;
+        this.save = builder.save;
+        // meta will be applied in build()
     }
 
     /**
@@ -164,34 +165,33 @@ public class ItemBuilder {
      * @return The ItemBuilder
      */
     public ItemBuilder displayName(Component displayName) {
-        // in vanilla minecraft italic may be set on some items
-        this.displayName = ComponentUtils.decorationIfAbsent(displayName, TextDecoration.ITALIC, TextDecoration.State.FALSE);
+        this.displayName = ComponentUtils.decorationIfAbsent(
+                displayName,
+                TextDecoration.ITALIC,
+                TextDecoration.State.FALSE
+        );
         meta.displayName(this.displayName);
-        itemStack.setItemMeta(meta);
         return this;
     }
 
     /**
-     * Define an item lore
-     * overrides existing lore
+     * Define an item lore (overrides existing lore)
      *
      * @param lore A collection of lines to set as lore
      * @return The ItemBuilder
      */
     public ItemBuilder lore(@NotNull List<? extends Component> lore) {
-        // handle if the list is immutable
         List<Component> newLore = new ArrayList<>(lore);
-        // in vanilla minecraft italic may be set on some items
-        newLore.replaceAll(component -> ComponentUtils.decorationIfAbsent(component, TextDecoration.ITALIC, TextDecoration.State.FALSE));
+        newLore.replaceAll(component ->
+                ComponentUtils.decorationIfAbsent(component, TextDecoration.ITALIC, TextDecoration.State.FALSE)
+        );
         this.lore = newLore;
         meta.lore(this.lore);
-        itemStack.setItemMeta(meta);
         return this;
     }
 
     /**
-     * Define an item lore
-     * overrides existing lore
+     * Define an item lore (overrides existing lore)
      *
      * @param lines the lines set as lore
      * @return The ItemBuilder
@@ -201,58 +201,65 @@ public class ItemBuilder {
     }
 
     /**
-     * Append a line to the lore
+     * Append lines to the lore
      *
      * @param lines The text to display on lore
      * @return The ItemBuilder
      */
     public ItemBuilder appendLoreLine(Component... lines) {
-        lore.addAll(List.of(Arrays.stream(lines)
-                .map(line -> ComponentUtils.decorationIfAbsent(line, TextDecoration.ITALIC, TextDecoration.State.FALSE))
-                .toArray(Component[]::new)
-        ));
+        lore.addAll(
+                Arrays.stream(lines)
+                        .map(line ->
+                                ComponentUtils.decorationIfAbsent(line, TextDecoration.ITALIC, TextDecoration.State.FALSE)
+                        )
+                        .toList()
+        );
         meta.lore(lore);
-        itemStack.setItemMeta(meta);
         return this;
     }
 
     public ItemBuilder appendLore(Collection<Component> lines) {
-        lore.addAll(lines.stream()
-                .map(line -> ComponentUtils.decorationIfAbsent(line, TextDecoration.ITALIC, TextDecoration.State.FALSE))
-                .toList());
+        lore.addAll(
+                lines.stream()
+                        .map(line ->
+                                ComponentUtils.decorationIfAbsent(line, TextDecoration.ITALIC, TextDecoration.State.FALSE)
+                        )
+                        .toList()
+        );
         meta.lore(lore);
-        itemStack.setItemMeta(meta);
         return this;
     }
 
     public ItemBuilder prependLore(Collection<Component> lines) {
         List<Component> newLines = lines.stream()
-                .map(line -> ComponentUtils.decorationIfAbsent(line, TextDecoration.ITALIC, TextDecoration.State.FALSE))
+                .map(line ->
+                        ComponentUtils.decorationIfAbsent(line, TextDecoration.ITALIC, TextDecoration.State.FALSE)
+                )
                 .collect(Collectors.toCollection(ArrayList::new));
         newLines.addAll(lore);
         lore = newLines;
         meta.lore(lore);
-        itemStack.setItemMeta(meta);
         return this;
     }
 
     public ItemBuilder prependLoreLine(Component... lines) {
         List<Component> newLines = Arrays.stream(lines)
-                .map(line -> ComponentUtils.decorationIfAbsent(line, TextDecoration.ITALIC, TextDecoration.State.FALSE))
+                .map(line ->
+                        ComponentUtils.decorationIfAbsent(line, TextDecoration.ITALIC, TextDecoration.State.FALSE)
+                )
                 .collect(Collectors.toCollection(ArrayList::new));
         newLines.addAll(lore);
         lore = newLines;
         meta.lore(lore);
-        itemStack.setItemMeta(meta);
         return this;
     }
 
     /**
-     * Define a new line in the lore on the given index.<br>
+     * Define a new line in the lore on the given index.
      *
      * @param index    The index where to set the line
      * @param line     The text to display on lore
-     * @param override <br><b>true</b> : replace existing line<br><b>false</b> : shifts the next elements
+     * @param override <b>true</b> : replace existing line<br><b>false</b> : shifts the next elements
      * @return The ItemBuilder
      */
     public ItemBuilder setLoreLine(int index, Component line, boolean override) {
@@ -263,12 +270,11 @@ public class ItemBuilder {
             lore.add(index, line);
         }
         meta.lore(lore);
-        itemStack.setItemMeta(meta);
         return this;
     }
 
     /**
-     * Define a new line in the lore on the given index.<br>
+     * Define a new line in the lore on the given index.
      * Will override the current line if existing
      *
      * @param index The index where to set the line
@@ -292,7 +298,6 @@ public class ItemBuilder {
     public ItemBuilder removeLoreLine(int index) {
         lore.remove(index);
         meta.lore(lore);
-        itemStack.setItemMeta(meta);
         return this;
     }
 
@@ -306,7 +311,6 @@ public class ItemBuilder {
         line = ComponentUtils.decorationIfAbsent(line, TextDecoration.ITALIC, TextDecoration.State.FALSE);
         lore.removeAll(Collections.singleton(line));
         meta.lore(lore);
-        itemStack.setItemMeta(meta);
         return this;
     }
 
@@ -318,20 +322,19 @@ public class ItemBuilder {
     public ItemBuilder clearLore() {
         lore.clear();
         meta.lore(lore);
-        itemStack.setItemMeta(meta);
         return this;
     }
 
     /**
-     * remove ItemFlag from the item
+     * Add ItemFlag to the item
      *
-     * @param flags The flag to hide
+     * @param flags The flag to show
      * @return The ItemBuilder
      */
     public ItemBuilder hideFlag(ItemFlag @NotNull ... flags) {
-        this.flags.addAll(List.of(flags));
+        List<ItemFlag> flagList = List.of(flags);
+        this.flags.addAll(flagList);
         meta.addItemFlags(flags);
-        itemStack.setItemMeta(meta);
         return this;
     }
 
@@ -345,15 +348,15 @@ public class ItemBuilder {
     }
 
     /**
-     * Add ItemFlag to the item
+     * Remove ItemFlag from the item
      *
-     * @param flags The flag to show
+     * @param flags The flag to hide
      * @return The ItemBuilder
      */
     public ItemBuilder showFlag(ItemFlag @NotNull ... flags) {
-        List.of(flags).forEach(this.flags::remove);
+        List<ItemFlag> flagList = List.of(flags);
+        flagList.forEach(this.flags::remove);
         meta.removeItemFlags(flags);
-        itemStack.setItemMeta(meta);
         return this;
     }
 
@@ -375,7 +378,6 @@ public class ItemBuilder {
     public ItemBuilder enchantment(Map<Enchantment, Integer> enchantments) {
         this.enchantments.putAll(enchantments);
         enchantments.forEach((e, i) -> meta.addEnchant(e, i, true));
-        itemStack.setItemMeta(meta);
         return this;
     }
 
@@ -389,7 +391,6 @@ public class ItemBuilder {
     public ItemBuilder addEnchantment(Enchantment enchantment, int level) {
         enchantments.put(enchantment, level);
         meta.addEnchant(enchantment, level, true);
-        itemStack.setItemMeta(meta);
         return this;
     }
 
@@ -401,11 +402,12 @@ public class ItemBuilder {
      * @return The ItemBuilder
      */
     public ItemBuilder removeEnchantment(Enchantment enchantment, int level) {
-        enchantments.entrySet().stream().filter(e -> e.getValue() == level).forEach(e -> {
-            enchantments.remove(enchantment, level);
-            meta.removeEnchant(e.getKey());
-        });
-        itemStack.setItemMeta(meta);
+        enchantments.entrySet().stream()
+                .filter(e -> e.getValue() == level)
+                .forEach(e -> {
+                    enchantments.remove(enchantment, level);
+                    meta.removeEnchant(e.getKey());
+                });
         return this;
     }
 
@@ -420,7 +422,6 @@ public class ItemBuilder {
             this.enchantments.remove(e);
             meta.removeEnchant(e);
         });
-        itemStack.setItemMeta(meta);
         return this;
     }
 
@@ -431,11 +432,14 @@ public class ItemBuilder {
      * @return The ItemBuilder
      */
     public ItemBuilder removeEnchantments(int @NotNull ... levels) {
-        enchantments.forEach((key, value) -> Arrays.stream(levels).filter(l -> value == l).forEach(l -> {
-            enchantments.remove(key);
-            meta.removeEnchant(key);
-        }));
-        itemStack.setItemMeta(meta);
+        enchantments.forEach((key, value) ->
+                Arrays.stream(levels)
+                        .filter(l -> value == l)
+                        .forEach(l -> {
+                            enchantments.remove(key);
+                            meta.removeEnchant(key);
+                        })
+        );
         return this;
     }
 
@@ -468,7 +472,6 @@ public class ItemBuilder {
     public ItemBuilder damage(short durability) {
         this.durability = durability;
         damageable.setDamage(durability);
-        itemStack.setItemMeta(damageable);
         return this;
     }
 
@@ -482,7 +485,6 @@ public class ItemBuilder {
     public ItemBuilder addAttribute(Attribute attribute, AttributeModifier modifier) {
         this.attributes.put(attribute, modifier);
         this.meta.addAttributeModifier(attribute, modifier);
-        this.itemStack.setItemMeta(this.meta);
         return this;
     }
 
@@ -493,11 +495,12 @@ public class ItemBuilder {
      * @return The ItemBuilder
      */
     public ItemBuilder removeAttribute(Attribute attribute) {
-        if (!attributes.containsKey(attribute)) return this;
+        if (!attributes.containsKey(attribute)) {
+            return this;
+        }
 
         this.attributes.remove(attribute);
         this.meta.removeAttributeModifier(attribute);
-        this.itemStack.setItemMeta(this.meta);
         return this;
     }
 
@@ -514,13 +517,12 @@ public class ItemBuilder {
     /**
      * Set the item unbreakable
      *
-     * @param unbreakable <br><b>true</b> : The item will never take damage<br><b>false</b> : Basic behavior of an item
+     * @param unbreakable <b>true</b> : The item will never take damage<br><b>false</b> : Basic behavior of an item
      * @return the ItemBuilder
      */
     public ItemBuilder unbreakable(boolean unbreakable) {
         this.unbreakable = unbreakable;
         meta.setUnbreakable(unbreakable);
-        itemStack.setItemMeta(meta);
         return this;
     }
 
@@ -533,7 +535,6 @@ public class ItemBuilder {
     public ItemBuilder glowing(boolean glowing) {
         this.glowing = glowing;
         meta.setEnchantmentGlintOverride(glowing);
-        itemStack.setItemMeta(meta);
         return this;
     }
 
@@ -546,7 +547,6 @@ public class ItemBuilder {
      */
     public ItemBuilder pdcKey(IPDCKey key, Object value) {
         key.set(this.meta, value);
-        itemStack.setItemMeta(meta);
         return this;
     }
 
@@ -560,6 +560,12 @@ public class ItemBuilder {
         return itemStack;
     }
 
+    public ItemBuilder setToSkull(@NotNull UUID playerUuid) {
+        this.itemStack.setType(Material.PLAYER_HEAD);
+        SkullCreator.metaWithUuid(this.meta, playerUuid);
+        return this;
+    }
+
     /**
      * Build the item to a skull with the given texture
      *
@@ -568,6 +574,7 @@ public class ItemBuilder {
      */
     public ItemStack buildToSkull(@NotNull String texture) {
         this.itemStack.setType(Material.PLAYER_HEAD);
+        itemStack.setItemMeta(meta);
         return SkullCreator.itemWithBase64(this.itemStack, texture);
     }
 
@@ -579,6 +586,7 @@ public class ItemBuilder {
      */
     public ItemStack buildToSkull(@NotNull URL textureUrl) {
         this.itemStack.setType(Material.PLAYER_HEAD);
+        itemStack.setItemMeta(meta);
         return SkullCreator.itemWithUrl(this.itemStack, textureUrl.toString());
     }
 
@@ -590,6 +598,7 @@ public class ItemBuilder {
      */
     public ItemStack buildToSkull(@NotNull UUID uuid) {
         this.itemStack.setType(Material.PLAYER_HEAD);
+        itemStack.setItemMeta(meta);
         return SkullCreator.itemWithUuid(this.itemStack, uuid);
     }
 

@@ -67,7 +67,7 @@ public class GuiAnimationFrame {
         if (customItemBinding != null)
             customItemBinding.forEach(pane::bindItem);
         for (Character key : items.keySet())
-            pane.bindItem(key, new GuiButton(items.get(key).build()));
+            pane.bindItem(key, GuiButton.of(items.get(key).builder()));
         return pane;
     }
 
