@@ -51,7 +51,7 @@ public final class PRToolkit extends JavaPlugin {
         ));
         PROTOCOL = PRProtocol.init(new PRProtocol(DEBUG_LOGGER, serverId, serverType));
 
-        this.actionBarManager = new ActionBarManager(this);
+        this.actionBarManager = new ActionBarManager(this, this.taskScheduler);
     }
 
     @Override
