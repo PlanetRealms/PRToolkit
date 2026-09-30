@@ -35,7 +35,7 @@ import java.util.function.Predicate;
 @Getter
 @AllArgsConstructor(access = lombok.AccessLevel.PRIVATE)
 public class ActionBar implements Comparable<ActionBar> {
-    
+
     public static final long INFINITE_DURATION = -1L;
     private static final @NotNull AtomicLong ID_GENERATOR = new AtomicLong(0);
 
@@ -69,7 +69,7 @@ public class ActionBar implements Comparable<ActionBar> {
         if (textProvider != null)
             this.textProvider = textProvider;
         else if (text != null)
-            this.textProvider = player -> text;
+            this.textProvider = _ -> text;
         else
             throw new IllegalStateException("ActionBar text provider must be specified.");
 
