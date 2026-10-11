@@ -214,7 +214,7 @@ public class ConfigItemBuilder implements Cloneable {
                 this.itemsAdder = customStack.getNamespacedID();
         }
         final ItemMeta meta = item.getItemMeta();
-        this.customModel = meta != null ? meta.getCustomModelData() : 0;
+        this.customModel = meta != null && meta.hasCustomModelData() ? meta.getCustomModelData() : 0;
         return this;
     }
 
