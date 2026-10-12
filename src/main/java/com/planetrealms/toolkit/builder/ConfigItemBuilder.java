@@ -201,6 +201,7 @@ public class ConfigItemBuilder implements Cloneable {
         this.itemsAdder = builder.itemsAdder;
         this.base64 = builder.base64;
         this.customModel = builder.customModel;
+        this.itemModel = builder.itemModel;
         return this;
     }
 
@@ -215,6 +216,7 @@ public class ConfigItemBuilder implements Cloneable {
         }
         final ItemMeta meta = item.getItemMeta();
         this.customModel = meta != null && meta.hasCustomModelData() ? meta.getCustomModelData() : 0;
+        this.itemModel = meta != null && meta.hasItemModel() ? meta.getItemModel().toString() : null;
         return this;
     }
 
