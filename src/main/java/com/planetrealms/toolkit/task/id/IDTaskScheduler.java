@@ -1,5 +1,6 @@
 package com.planetrealms.toolkit.task.id;
 
+import com.planetrealms.protocol.logging.DebugSourceImpl;
 import com.planetrealms.toolkit.task.Task;
 import com.planetrealms.toolkit.task.TaskContext;
 import com.planetrealms.toolkit.task.TaskScheduler;
@@ -10,6 +11,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
+
+import static com.planetrealms.toolkit.PRToolkit.DEBUG_LOGGER;
 
 @RequiredArgsConstructor
 public class IDTaskScheduler extends TaskScheduler {
@@ -38,6 +41,14 @@ public class IDTaskScheduler extends TaskScheduler {
         idTasks.put(taskId, context);
 
         return context;
+    }
+
+    public @NotNull TaskContext schedule(@NotNull String taskId,
+                                         @NotNull Task task) {
+        return this.schedule(taskId, task, (id, context) -> {
+            DEBUG_LOGGER.error(DebugSourceImpl.TASK, "Task with ID " + id + " was already scheduled. Cancelling the existing task.");
+            context.cancel();
+        });
     }
 
     @Override
