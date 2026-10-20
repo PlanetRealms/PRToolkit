@@ -1,2 +1,5 @@
 server-id: GI1 # Game Instance 1 - every server should have a unique ID
 server-type: PLANETS
+
+# Remove/Comment this out to disable loki logging
+loki-push-url: http://localhost:3100/loki/api/v1/push

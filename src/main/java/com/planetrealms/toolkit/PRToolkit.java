@@ -1,9 +1,10 @@
 package com.planetrealms.toolkit;
 
+import com.planetrealms.commons.logger.LokiLogSink;
+import com.planetrealms.protocol.logging.AudienceDebugLogger;
 import dev.jorel.commandapi.CommandAPI;
 import com.planetrealms.commons.PRCommons;
 import com.planetrealms.commons.logger.DebugLevel;
-import com.planetrealms.commons.logger.DebugLogger;
 import com.planetrealms.protocol.PRProtocol;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.toolkit.actionbar.ActionBarManager;
@@ -16,12 +17,15 @@ import lombok.Getter;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.net.URI;
+
 @Getter
 public final class PRToolkit extends JavaPlugin {
     public static PRToolkit INSTANCE;
     public static PRCommons COMMONS;
     public static PRProtocol PROTOCOL;
-    public static DebugLogger DEBUG_LOGGER;
+    public static AudienceDebugLogger DEBUG_LOGGER;
+    private LokiLogSink lokiLogSink;
 
     private String serverId;
     private ProtocolServerType serverType;
@@ -31,7 +35,16 @@ public final class PRToolkit extends JavaPlugin {
     @Override
     public void onLoad() {
         INSTANCE = this;
-        DEBUG_LOGGER = DebugLoggerFactory.create(this.getLogger(), this, DebugLevel.INFO);
+
+        this.saveDefaultConfig();
+        final FileConfiguration config = this.getConfig();
+        this.serverId = config.getString("server-id");
+        this.serverType = ProtocolServerType.valueOf(config.getString("server-type").toUpperCase());
+
+        this.lokiLogSink = config.contains("loki-push-url")
+                ? new LokiLogSink(URI.create(config.getString("loki-push-url")), serverId, this.getName())
+                : null;
+        DEBUG_LOGGER = DebugLoggerFactory.create(this.getLogger(), this, DebugLevel.INFO, lokiLogSink);
 
         CommandAPI.onLoad(new CommandAPIPaperConfig(this));
         EnchantmentUtils.initEnchantmentDisplayNames();
@@ -40,11 +53,6 @@ public final class PRToolkit extends JavaPlugin {
     @Override
     public void onEnable() {
         CommandAPI.onEnable();
-
-        this.saveDefaultConfig();
-        final FileConfiguration config = this.getConfig();
-        this.serverId = config.getString("server-id");
-        this.serverType = ProtocolServerType.valueOf(config.getString("server-type").toUpperCase());
 
         COMMONS = PRCommons.init(new PRCommons(
                 runnable -> taskScheduler.schedule(Tasks.async(this, ctx -> runnable.run()))
