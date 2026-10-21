@@ -16,8 +16,6 @@ repositories {
     maven("https://maven.enginehub.org/repo/")
     maven("https://repo.extendedclip.com/content/repositories/placeholderapi/")
     maven("https://maven.devs.beer/")
-    // For fork of SignGUI https://github.com/MrKammounYT/SignGUI
-    maven("https://repo.oira.io/releases/")
 }
 
 val javaVersion = 25
@@ -38,8 +36,6 @@ dependencies {
     implementation("com.github.stefvanschie.inventoryframework:IF:0.12.0-SNAPSHOT")
     implementation("com.jeff-media:MorePersistentDataTypes:2.4.0")
     implementation("com.jeff-media:custom-block-data:2.2.5")
-    // Taken from a fork https://github.com/MrKammounYT/SignGUI
-    implementation("de.rapha149.signgui:signgui:2.5.4")
     implementation("fr.skytasul:glowingentities:2.0.0")
     compileOnly("de.tr7zw:item-nbt-api-plugin:2.15.7")
     compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit:2.15.3") {
