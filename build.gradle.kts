@@ -16,6 +16,8 @@ repositories {
     maven("https://maven.enginehub.org/repo/")
     maven("https://repo.extendedclip.com/content/repositories/placeholderapi/")
     maven("https://maven.devs.beer/")
+    maven("https://repo.dmulloy2.net/repository/public/")
+
 }
 
 val javaVersion = 25
@@ -45,6 +47,7 @@ dependencies {
     compileOnly("me.clip:placeholderapi:2.12.3")
     compileOnly("beer.devs:itemsadder-api:4.0.18-beta-10")
     compileOnly("net.luckperms:api:5.5")
+    compileOnly("com.comphenix.protocol:ProtocolLib:5.4.0-SNAPSHOT")
 }
 
 group = "com.planetrealms"
