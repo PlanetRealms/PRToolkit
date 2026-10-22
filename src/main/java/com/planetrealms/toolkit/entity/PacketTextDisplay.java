@@ -5,22 +5,26 @@ import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.events.PacketContainer;
 import com.comphenix.protocol.wrappers.WrappedDataValue;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.entity.CraftEntity;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
+import org.bukkit.util.Transformation;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.util.List;
 
 /**
  * A viewer-owned TextDisplay that is never spawned into the world.
  *
- * Like PacketItemDisplay, this uses Paper's detached Bukkit entity to produce
- * the correct native metadata values, then sends ProtocolLib packets. Relative
- * movement updates the existing client entity without re-spawning it.
- * All methods run on the primary thread.
+ * Uses a detached Bukkit entity for native metadata serialization and
+ * ProtocolLib for the actual client-side entity packets.
+ * All methods must run on the primary thread.
  */
 public final class PacketTextDisplay {
     private static final double POSITION_SCALE = 4096.0;
@@ -31,25 +35,54 @@ public final class PacketTextDisplay {
     private final PacketContainer spawnPacket;
     private Location location;
 
+    /** Preserves the existing text display appearance for other callers. */
     public PacketTextDisplay(@NotNull Location location, @NotNull Component text) {
+        this(location, text, 1.0f, null);
+    }
+
+    /**
+     * Creates a styled packet-only label. A semi-opaque dark background and
+     * a text shadow help the text stand out over detailed world geometry.
+     * Pass null for the normal Minecraft background appearance.
+     */
+    public PacketTextDisplay(@NotNull Location location, @NotNull Component text,
+                             float scale, @Nullable Color background) {
         if (location.getWorld() == null)
             throw new IllegalArgumentException("PacketTextDisplay needs a world");
+        if (!Float.isFinite(scale) || scale <= 0)
+            throw new IllegalArgumentException("Text display scale must be positive and finite");
 
         this.location = location.clone();
         this.display = location.getWorld().createEntity(location, TextDisplay.class);
         display.setGravity(false);
         display.setInvulnerable(true);
         display.setBillboard(Display.Billboard.CENTER);
-        display.setSeeThrough(true);
+        // The see-through text shader can blend translucent ItemDisplays over
+        // the label (the planet barrier), washing out its colors. Keep the
+        // original behavior for ordinary labels, but render styled labels
+        // normally in front of the barrier.
+        display.setSeeThrough(background == null);
         display.setShadowRadius(0);
         display.setShadowStrength(0);
         display.setViewRange(1.6f);
-        // Explicit culling dimensions are required for a detached display:
-        // an empty/zero bounding volume can disappear at the edge of view.
-        display.setDisplayWidth(4.0f);
-        display.setDisplayHeight(3.0f);
+        display.setDisplayWidth(scale > 1.0f ? 5.5f : 4.0f);
+        display.setDisplayHeight(scale > 1.0f ? 4.0f : 3.0f);
         display.setTeleportDuration(5);
 
+        if (scale != 1.0f) {
+            display.setTransformation(new Transformation(
+                    new Vector3f(), new Quaternionf(),
+                    new Vector3f(scale, scale, scale), new Quaternionf()
+            ));
+        }
+        if (background != null) {
+            // Full-bright styling is independent of the time of day and
+            // prevents shadows from darkening the colored MiniMessage text.
+            display.setBrightness(new Display.Brightness(15, 15));
+            display.setDefaultBackground(false);
+            display.setBackgroundColor(background);
+            display.setShadowed(true);
+        }
         display.text(text);
 
         final var handle = ((CraftEntity) display).getHandle();
@@ -110,8 +143,6 @@ public final class PacketTextDisplay {
 
         final var manager = ProtocolLibrary.getProtocolManager();
         if (Math.max(Math.max(Math.abs(dx), Math.abs(dy)), Math.abs(dz)) >= MAX_RELATIVE_MOVE) {
-            // Large flight/teleport movements cannot fit in a relative packet.
-            // Re-create this viewer's client entity in place, keeping its ID.
             this.hide(player);
             this.location = next.clone();
             this.writeSpawnPosition(next);
