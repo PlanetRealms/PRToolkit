@@ -38,7 +38,7 @@ dependencies {
     implementation("com.github.stefvanschie.inventoryframework:IF:0.12.0-SNAPSHOT")
     implementation("com.jeff-media:MorePersistentDataTypes:2.4.0")
     implementation("com.jeff-media:custom-block-data:2.2.5")
-    implementation("fr.skytasul:glowingentities:2.0.0")
+    implementation("fr.skytasul:glowingentities:2.0.2")
     compileOnly("de.tr7zw:item-nbt-api-plugin:2.15.7")
     compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit:2.15.3") {
         isTransitive = false
