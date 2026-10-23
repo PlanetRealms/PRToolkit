@@ -24,11 +24,14 @@ import java.util.List;
  * Build both packets through ProtocolLib, but take metadata values directly
  * from the configured Bukkit display's native tracker. This avoids manually
  * guessing ItemDisplay metadata indexes, JOML serializers, or item conversion.
- * Packet containers are cached and shared between viewers.
+ * Spawn packets are cached and shared between viewers; transformation metadata
+ * is generated again only when the display changes.
  *
  * All methods must be called from the primary server thread.
  */
 public final class PacketItemDisplay {
+    private final ItemDisplay display;
+    private final Location location;
     private final int entityId;
     private final int originChunkX;
     private final int originChunkZ;
@@ -44,7 +47,9 @@ public final class PacketItemDisplay {
         // createEntity does NOT spawn or register an entity in the world.
         // The regular Bukkit setters ensure every metadata field uses the
         // exact serializer, index, and item components of this server build.
-        final ItemDisplay display = location.getWorld().createEntity(location, ItemDisplay.class);
+        this.location = location.clone();
+        this.display = location.getWorld().createEntity(location, ItemDisplay.class);
+        final ItemDisplay display = this.display;
         display.setGravity(false);
         display.setInvulnerable(true);
         display.setItemStack(item.clone());
@@ -94,6 +99,57 @@ public final class PacketItemDisplay {
                         .map(WrappedDataValue::new)
                         .toList()
         );
+    }
+
+    /**
+     * The packet entity stays anchored in this chunk. Visual movement can be
+     * achieved through transformation translation without teleporting its origin.
+     */
+    public @NotNull Location getLocation() {
+        return this.location.clone();
+    }
+
+    /**
+     * Interpolate the displayed item towards new geometry, without changing the
+     * entity ID or respawning it. Share one metadata packet across all viewers.
+     *
+     * The entity origin stays fixed: callers must account for that when
+     * computing translation and avoid moving the visual too far from its chunk.
+     * All calls must be made on the primary thread.
+     */
+    public void updateTransformation(@NotNull Iterable<? extends Player> viewers,
+                                     @NotNull Vector3f translation, @NotNull Quaternionf rotation,
+                                     @NotNull Vector3f scale, float width, float height,
+                                     int interpolationTicks) {
+        if (interpolationTicks < 0)
+            throw new IllegalArgumentException("Interpolation duration must be nonnegative");
+        if (!Float.isFinite(width) || !Float.isFinite(height) || width < 0 || height < 0)
+            throw new IllegalArgumentException("Display bounds must be finite and nonnegative");
+
+        this.display.setTransformation(new Transformation(
+                new Vector3f(translation),
+                new Quaternionf(rotation),
+                new Vector3f(scale),
+                new Quaternionf()
+        ));
+        this.display.setDisplayWidth(width);
+        this.display.setDisplayHeight(height);
+        this.display.setInterpolationDuration(interpolationTicks);
+        // -1 restarts interpolation on the client with each metadata update.
+        this.display.setInterpolationDelay(-1);
+
+        final var trackedValues = ((CraftEntity) this.display).getHandle()
+                .getEntityData().getNonDefaultValues();
+        if (trackedValues == null || trackedValues.isEmpty())
+            throw new IllegalStateException("ItemDisplay has no metadata");
+
+        final var manager = ProtocolLibrary.getProtocolManager();
+        final var packet = manager.createPacket(PacketType.Play.Server.ENTITY_METADATA);
+        packet.getIntegers().write(0, this.entityId);
+        packet.getDataValueCollectionModifier().write(0,
+                trackedValues.stream().map(WrappedDataValue::new).toList());
+        for (final Player viewer : viewers)
+            manager.sendServerPacket(viewer, packet);
     }
 
     public boolean isInChunk(int chunkX, int chunkZ) {
