@@ -148,6 +148,22 @@ public final class PacketItemDisplay {
         this.metadataPacket = this.snapshotMetadata();
     }
 
+    /**
+     * Restore a display's ordinary culling bounds after a large transform
+     * interpolation, without changing its position, rotation or entity ID.
+     */
+    public void updateBounds(@NotNull Collection<? extends Player> viewers, float width, float height) {
+        this.display.setDisplayWidth(width);
+        this.display.setDisplayHeight(height);
+        final var dirty = ((CraftEntity) display).getHandle().getEntityData().packDirty();
+        if (dirty != null && !dirty.isEmpty()) {
+            final PacketContainer packet = metadataPacket(dirty);
+            for (final Player viewer : viewers)
+                ProtocolLibrary.getProtocolManager().sendServerPacket(viewer, packet);
+        }
+        this.metadataPacket = this.snapshotMetadata();
+    }
+
     private PacketContainer snapshotMetadata() {
         // Read serializers from the native tracker rather than guessing
         // ProtocolLib metadata IDs. This also covers item-model components.
