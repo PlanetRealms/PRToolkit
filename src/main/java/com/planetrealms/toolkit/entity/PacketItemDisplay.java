@@ -36,7 +36,7 @@ public final class PacketItemDisplay {
     private final int originChunkX;
     private final int originChunkZ;
     private final PacketContainer spawnPacket;
-    private final PacketContainer metadataPacket;
+    private PacketContainer metadataPacket;
 
     public PacketItemDisplay(@NotNull Location location, @NotNull ItemStack item,
                              @NotNull Vector3f translation, @NotNull Quaternionf rotation,
@@ -148,6 +148,7 @@ public final class PacketItemDisplay {
         packet.getIntegers().write(0, this.entityId);
         packet.getDataValueCollectionModifier().write(0,
                 trackedValues.stream().map(WrappedDataValue::new).toList());
+        this.metadataPacket = packet;
         for (final Player viewer : viewers)
             manager.sendServerPacket(viewer, packet);
     }
