@@ -15,6 +15,7 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -29,11 +30,13 @@ import java.util.List;
  * All methods must be called from the primary server thread.
  */
 public final class PacketItemDisplay {
+    private final ItemDisplay display;
+    private final Location origin;
     private final int entityId;
     private final int originChunkX;
     private final int originChunkZ;
     private final PacketContainer spawnPacket;
-    private final PacketContainer metadataPacket;
+    private PacketContainer metadataPacket;
 
     public PacketItemDisplay(@NotNull Location location, @NotNull ItemStack item,
                              @NotNull Vector3f translation, @NotNull Quaternionf rotation,
@@ -44,7 +47,9 @@ public final class PacketItemDisplay {
         // createEntity does NOT spawn or register an entity in the world.
         // The regular Bukkit setters ensure every metadata field uses the
         // exact serializer, index, and item components of this server build.
-        final ItemDisplay display = location.getWorld().createEntity(location, ItemDisplay.class);
+        this.origin = location.clone();
+        this.display = location.getWorld().createEntity(location, ItemDisplay.class);
+        final ItemDisplay display = this.display;
         display.setGravity(false);
         display.setInvulnerable(true);
         display.setItemStack(item.clone());
@@ -79,21 +84,88 @@ public final class PacketItemDisplay {
                 .write(1, location.getY())
                 .write(2, location.getZ());
 
-        // Wrap the actual NMS DataValue handles instead of reconstructing
-        // the metadata using ProtocolLib's serializer registry. This retains
-        // the server's correct vector/quaternion/itemstack serializers.
-        final var trackedValues = handle.getEntityData().getNonDefaultValues();
-        if (trackedValues == null || trackedValues.isEmpty())
-            throw new IllegalStateException("ItemDisplay has no non-default metadata");
+        this.metadataPacket = this.snapshotMetadata();
+    }
 
-        this.metadataPacket = manager.createPacket(PacketType.Play.Server.ENTITY_METADATA);
-        this.metadataPacket.getIntegers().write(0, entityId);
-        this.metadataPacket.getDataValueCollectionModifier().write(
-                0,
-                trackedValues.stream()
-                        .map(WrappedDataValue::new)
-                        .toList()
+    /**
+     * Return the world position used by the cached spawn packet. A display's
+     * transformation translation is always relative to this fixed origin.
+     */
+    public @NotNull Location getOrigin() {
+        return origin.clone();
+    }
+
+    /**
+     * Animate this already-spawned display towards a new world-space center,
+     * rotation and size. Only metadata is sent: the entity ID and cached spawn
+     * packet are reused for every existing viewer.
+     *
+     * Existing viewers interpolate client-side. A viewer who arrives midway
+     * sees the final geometry immediately, without replaying a partial motion.
+     * Invoke only from the primary server thread.
+     */
+    public void interpolateTo(
+            @NotNull Collection<? extends Player> viewers,
+            @NotNull Location center,
+            @NotNull Quaternionf rotation,
+            @NotNull Vector3f scale,
+            float width,
+            float height,
+            int durationTicks
+    ) {
+        if (durationTicks < 0 || durationTicks > 59)
+            throw new IllegalArgumentException("Display interpolation duration must be 0..59 ticks");
+        if (center.getWorld() != origin.getWorld())
+            throw new IllegalArgumentException("Display cannot be moved to another world");
+
+        final var translation = new Vector3f(
+                (float) (center.getX() - origin.getX()),
+                (float) (center.getY() - origin.getY()),
+                (float) (center.getZ() - origin.getZ())
         );
+
+        this.display.setInterpolationDuration(durationTicks);
+        this.display.setInterpolationDelay(-1);
+        this.display.setTransformation(new Transformation(
+                translation, new Quaternionf(rotation), new Vector3f(scale), new Quaternionf()
+        ));
+        this.display.setDisplayWidth(width);
+        this.display.setDisplayHeight(height);
+
+        // packDirty includes changed values even when they revert to a default.
+        // getNonDefaultValues alone would omit such updates for existing clients.
+        final var dirty = ((CraftEntity) display).getHandle().getEntityData().packDirty();
+        if (dirty != null && !dirty.isEmpty()) {
+            final PacketContainer packet = metadataPacket(dirty);
+            for (final Player viewer : viewers)
+                ProtocolLibrary.getProtocolManager().sendServerPacket(viewer, packet);
+        }
+
+        // Future viewers must spawn in the final state, not interpolate from
+        // Minecraft's default display transformation.
+        this.display.setInterpolationDuration(0);
+        this.display.setInterpolationDelay(0);
+        this.metadataPacket = this.snapshotMetadata();
+    }
+
+    private PacketContainer snapshotMetadata() {
+        // Read serializers from the native tracker rather than guessing
+        // ProtocolLib metadata IDs. This also covers item-model components.
+        final var values = ((CraftEntity) display).getHandle().getEntityData().getNonDefaultValues();
+        if (values == null || values.isEmpty())
+            throw new IllegalStateException("ItemDisplay has no non-default metadata");
+        return metadataPacket(values);
+    }
+
+    private PacketContainer metadataPacket(
+            List<net.minecraft.network.syncher.SynchedEntityData.DataValue<?>> values
+    ) {
+        final var packet = ProtocolLibrary.getProtocolManager()
+                .createPacket(PacketType.Play.Server.ENTITY_METADATA);
+        packet.getIntegers().write(0, entityId);
+        packet.getDataValueCollectionModifier().write(0,
+                values.stream().map(WrappedDataValue::new).toList());
+        return packet;
     }
 
     public boolean isInChunk(int chunkX, int chunkZ) {
