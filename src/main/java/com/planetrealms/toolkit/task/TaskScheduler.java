@@ -4,10 +4,12 @@ import com.planetrealms.toolkit.date.CustomTimeUnit;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.HashSet;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 import java.util.Set;
 
 /**
@@ -18,6 +20,7 @@ import java.util.Set;
  * <p>Schedules tasks within the Bukkit server, allowing for both one-time and repeating tasks.
  * Handles completion and cancellation conditions based on the task's configuration.</p>
  */
+@NotNullByDefault
 public class TaskScheduler {
     final Set<TaskContext> runningTasks = new HashSet<>();
 
@@ -29,7 +32,7 @@ public class TaskScheduler {
      * @param task the {@link Task} to be scheduled
      * @return a {@link TaskContext} providing runtime information and control over the task's execution
      */
-    public @NotNull TaskContext schedule(final @NotNull Task task) {
+    public TaskContext schedule(final Task task) {
         final TaskConfiguration config = task.getConfiguration();
         final CustomTimeUnit timeUnit = config.getTimeUnit();
         final JavaPlugin plugin = task.getPlugin();
@@ -117,6 +120,38 @@ public class TaskScheduler {
      *
      * @return a set of running {@link TaskContext}s
      */
+    /**
+     * Runs a supplier asynchronously using this scheduler and completes a future
+     * with its result. Scheduling failures and exceptions thrown by the supplier
+     * are propagated as exceptional future completions.
+     *
+     * <p>The supplier must not access Bukkit API methods that require the main
+     * thread. Use a synchronous task for those operations.</p>
+     *
+     * @param plugin the plugin that owns the scheduled task
+     * @param supplier the work to execute off the main thread
+     * @param <R> the type of result supplied
+     * @return a future completing with the result or exceptionally on failure
+     */
+    public <R> CompletableFuture<R> supplyAsync(
+            JavaPlugin plugin,
+            Supplier<R> supplier
+    ) {
+        final CompletableFuture<R> future = new CompletableFuture<>();
+        try {
+            this.schedule(Tasks.async(plugin, _ -> {
+                try {
+                    future.complete(supplier.get());
+                } catch (Throwable error) {
+                    future.completeExceptionally(error);
+                }
+            }));
+        } catch (Throwable error) {
+            future.completeExceptionally(error);
+        }
+        return future;
+    }
+
     @Unmodifiable
     public Set<TaskContext> getRunningTasks() {
         return Set.copyOf(runningTasks);
