@@ -116,11 +116,6 @@ public class TaskScheduler {
     }
 
     /**
-     * Gets the set of currently running tasks.
-     *
-     * @return a set of running {@link TaskContext}s
-     */
-    /**
      * Runs a supplier asynchronously using this scheduler and completes a future
      * with its result. Scheduling failures and exceptions thrown by the supplier
      * are propagated as exceptional future completions.
@@ -139,19 +134,68 @@ public class TaskScheduler {
     ) {
         final CompletableFuture<R> future = new CompletableFuture<>();
         try {
-            this.schedule(Tasks.async(plugin, _ -> {
-                try {
-                    future.complete(supplier.get());
-                } catch (Throwable error) {
-                    future.completeExceptionally(error);
-                }
-            }));
+            this.schedule(Tasks.async(
+                    plugin,
+                    _ -> completeSupply(future, supplier)
+            ));
         } catch (Throwable error) {
             future.completeExceptionally(error);
         }
         return future;
     }
 
+    /**
+     * Runs a supplier on the Bukkit main thread and completes a future with its
+     * result. Runs immediately when already on the primary thread; otherwise
+     * schedules a synchronous task. This allows callers to use the same
+     * API from server threads and asynchronous RabbitMQ callbacks.
+     *
+     * <p>Both scheduling failures and supplier failures complete the future
+     * exceptionally. This method never blocks the calling thread waiting for
+     * the main thread.</p>
+     *
+     * @param plugin the plugin that owns the scheduled task
+     * @param supplier the main-thread operation to execute
+     * @param <R> the operation's result type
+     * @return the operation's future result
+     */
+    public <R> CompletableFuture<R> supplySync(
+            JavaPlugin plugin,
+            Supplier<R> supplier
+    ) {
+        final CompletableFuture<R> future = new CompletableFuture<>();
+        if (Bukkit.isPrimaryThread()) {
+            completeSupply(future, supplier);
+            return future;
+        }
+
+        try {
+            this.schedule(Tasks.sync(
+                    plugin,
+                    _ -> completeSupply(future, supplier)
+            ));
+        } catch (Throwable error) {
+            future.completeExceptionally(error);
+        }
+        return future;
+    }
+
+    private static <R> void completeSupply(
+            CompletableFuture<R> future,
+            Supplier<R> supplier
+    ) {
+        try {
+            future.complete(supplier.get());
+        } catch (Throwable error) {
+            future.completeExceptionally(error);
+        }
+    }
+
+    /**
+     * Gets the set of currently running tasks.
+     *
+     * @return a set of running {@link TaskContext}s
+     */
     @Unmodifiable
     public Set<TaskContext> getRunningTasks() {
         return Set.copyOf(runningTasks);
