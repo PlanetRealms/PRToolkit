@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
  */
 @Getter
 public class TaskContext {
-    private final @NotNull TaskScheduler taskScheduler;
+    private final @NotNull AbstractTaskScheduler taskScheduler;
     private final @NotNull Task task;
     private final @NotNull BukkitTask bukkitTask;
     private final long startTime;
@@ -27,7 +27,7 @@ public class TaskContext {
      * @param task The task instance being executed
      * @param bukkitTask The Bukkit task instance being executed
      */
-    public TaskContext(final @NotNull TaskScheduler taskScheduler,
+    public TaskContext(final @NotNull AbstractTaskScheduler taskScheduler,
                        final @NotNull Task task,
                        final @NotNull BukkitTask bukkitTask) {
         this.taskScheduler = taskScheduler;

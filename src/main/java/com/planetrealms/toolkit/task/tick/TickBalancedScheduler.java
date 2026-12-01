@@ -1,14 +1,14 @@
 package com.planetrealms.toolkit.task.tick;
 
+import com.planetrealms.toolkit.task.AbstractTaskScheduler;
 import com.planetrealms.toolkit.task.Task;
 import com.planetrealms.toolkit.task.TaskContext;
-import com.planetrealms.toolkit.task.TaskScheduler;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Range;
 
 @RequiredArgsConstructor
-public class TickBalancedScheduler extends TaskScheduler {
+public class TickBalancedScheduler extends AbstractTaskScheduler {
     private final @NotNull TickLoadDistributor tickLoadDistributor;
     private final int minTick;
     private final int maxTick;
@@ -18,6 +18,6 @@ public class TickBalancedScheduler extends TaskScheduler {
         final TickBalancedTask balancedTask = new TickBalancedTask(tickLoadDistributor, task, intensity, initialTick);
         tickLoadDistributor.registerTask(initialTick, intensity);
 
-        return this.schedule(balancedTask);
+        return super.schedule(balancedTask);
     }
 }
