@@ -24,6 +24,29 @@ public class TaskScheduler extends AbstractTaskScheduler {
     }
 
     /**
+     * Ensures that an action runs off the Bukkit main thread.
+     *
+     * <p>Runs immediately on the calling thread when already off the primary thread;
+     * otherwise schedules an asynchronous task using this scheduler.</p>
+     *
+     * <p>The action must not access Bukkit API methods that require the main thread.</p>
+     *
+     * @param plugin the plugin that owns the scheduled task if offloading is required
+     * @param action the work to execute off the main thread
+     */
+    public void ensureAsync(
+            JavaPlugin plugin,
+            Runnable action
+    ) {
+        if (!Bukkit.isPrimaryThread()) {
+            action.run();
+            return;
+        }
+
+        this.schedule(Tasks.async(plugin, _ -> action.run()));
+    }
+
+    /**
      * Runs a supplier asynchronously using this scheduler and completes a future
      * with its result. Scheduling failures and exceptions thrown by the supplier
      * are propagated as exceptional future completions.
