@@ -7,6 +7,7 @@ import com.planetrealms.commons.logger.DebugLogger;
 import com.planetrealms.protocol.PRProtocol;
 import com.planetrealms.protocol.server.ProtocolServerType;
 import com.planetrealms.toolkit.actionbar.ActionBarManager;
+import com.planetrealms.toolkit.blocktracker.BlockTracker;
 import com.planetrealms.toolkit.logger.DebugLoggerFactory;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
@@ -27,6 +28,7 @@ public final class PRToolkit extends JavaPlugin {
     private ProtocolServerType serverType;
     private final TaskScheduler taskScheduler = new TaskScheduler();
     private ActionBarManager actionBarManager;
+    private BlockTracker blockTracker;
 
     @Override
     public void onLoad() {
@@ -52,10 +54,15 @@ public final class PRToolkit extends JavaPlugin {
         PROTOCOL = PRProtocol.init(new PRProtocol(DEBUG_LOGGER, serverId, serverType));
 
         this.actionBarManager = new ActionBarManager(this, this.taskScheduler);
+        this.blockTracker = new BlockTracker(this);
+        this.blockTracker.enable();
     }
 
     @Override
     public void onDisable() {
+        if (this.blockTracker != null) {
+            this.blockTracker.disable();
+        }
         CommandAPI.onDisable();
         taskScheduler.cancelAllTasks();
     }

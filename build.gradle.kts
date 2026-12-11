@@ -48,6 +48,10 @@ dependencies {
     compileOnly("beer.devs:itemsadder-api:4.0.18-beta-10")
     compileOnly("net.luckperms:api:5.5")
     compileOnly("com.comphenix.protocol:ProtocolLib:5.4.0-SNAPSHOT")
+
+    testImplementation(platform("org.junit:junit-bom:5.13.4"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 group = "com.planetrealms"
@@ -82,6 +86,10 @@ tasks {
 
     build {
         dependsOn(shadowJar)
+    }
+
+    test {
+        useJUnitPlatform()
     }
 
     compileJava {

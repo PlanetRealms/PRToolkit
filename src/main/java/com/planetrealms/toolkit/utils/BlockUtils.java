@@ -1,6 +1,7 @@
 package com.planetrealms.toolkit.utils;
 
 import lombok.experimental.UtilityClass;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.jetbrains.annotations.NotNull;
@@ -39,5 +40,26 @@ public final class BlockUtils {
         else if (yaw < 45) face = BlockFace.SOUTH;
         else face = BlockFace.WEST;
         return face.getOppositeFace();
+    }
+
+    /**
+     * Resolves the block {@link Material} placed when emptying a bucket item.
+     *
+     * @param bucket the bucket item material
+     * @return the resulting block material (e.g. WATER, LAVA, POWDER_SNOW), or {@code bucket} if unknown
+     */
+    public static @NotNull Material resolveBucketMaterial(@NotNull Material bucket) {
+        return switch (bucket) {
+            case LAVA_BUCKET -> Material.LAVA;
+            case POWDER_SNOW_BUCKET -> Material.POWDER_SNOW;
+            case WATER_BUCKET,
+                 COD_BUCKET,
+                 SALMON_BUCKET,
+                 PUFFERFISH_BUCKET,
+                 TROPICAL_FISH_BUCKET,
+                 AXOLOTL_BUCKET,
+                 TADPOLE_BUCKET -> Material.WATER;
+            default -> bucket;
+        };
     }
 }
