@@ -7,31 +7,47 @@ import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 @UtilityClass
 public final class DebugLoggerFactory {
-
     public static @NotNull LogSink createSink(@NotNull Logger julLogger) {
-        return (level, source, message, t) -> {
+        return (level, source, message, throwable) -> {
             final Level julLevel = switch (level) {
                 case TRACE, DEBUG, INFO -> Level.INFO;
                 case WARN -> Level.WARNING;
                 case ERROR -> Level.SEVERE;
             };
-            if (t != null)
-                julLogger.log(julLevel, message, t);
-             else
+            if (throwable != null)
+                julLogger.log(julLevel, message, throwable);
+            else
                 julLogger.log(julLevel, message);
         };
     }
-    
-    public static @NotNull AudienceDebugLogger create(@NotNull Logger julLogger,
-                                              @NotNull JavaPlugin javaPlugin,
-                                              @NotNull DebugLevel minLevel) {
-        final AudienceDebugLogger logger = new AudienceDebugLogger(createSink(julLogger), javaPlugin.getName(), Bukkit::getPlayer);
+
+    /** Preserves old behavior when no Loki sink is configured. */
+    public static @NotNull AudienceDebugLogger create(
+        @NotNull Logger julLogger,
+        @NotNull JavaPlugin javaPlugin,
+        @NotNull DebugLevel minLevel
+    ) {
+        return create(julLogger, javaPlugin, minLevel, null);
+    }
+
+    /** Suppressed entries (below the current console level) are sent to Loki. */
+    public static @NotNull AudienceDebugLogger create(
+        @NotNull Logger julLogger,
+        @NotNull JavaPlugin javaPlugin,
+        @NotNull DebugLevel minLevel,
+        @Nullable LogSink suppressedSink
+    ) {
+        final LogSink consoleSink = createSink(julLogger);
+        final AudienceDebugLogger logger = suppressedSink == null
+            ? new AudienceDebugLogger(consoleSink, javaPlugin.getName(), Bukkit::getPlayer)
+            : new AudienceDebugLogger(consoleSink, suppressedSink, javaPlugin.getName(), Bukkit::getPlayer);
         logger.setMinLevel(minLevel);
         return logger;
     }
